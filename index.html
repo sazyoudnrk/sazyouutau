@@ -610,7 +610,14 @@ gallery:{title:'絵', html:()=>`
 const SING = (() => {
   // ---- 設定 ----
   const KOE_BASE = 'https://cdn.jsdelivr.net/npm/@onjmin/koe@1.0.11/dist/';
-  const VOICE_URL = 'voice/tototo.koe';
+  // 選べる声。上から順に並び、最初のものが初期設定。lang:'en' は CZ式 VCCV の英語音源
+  const VOICES = {
+    ja120: { name: '日本語 連続音 v1.20', url: 'voice/tototo_ja_v120.koe', lang: 'ja' },
+    ja111: { name: '日本語 連続音 v1.11', url: 'voice/tototo.koe', lang: 'ja' },
+    en110: { name: '英語 VCCV v1.10', url: 'voice/tototo_en_v110.koe', lang: 'en' },
+  };
+  const DEFAULT_VOICE = 'ja120';
+  const DICT_URL = 'data/en-dict.txt';       // 英単語 → CZ式の発音（CMU発音辞書から作成）
   const STORE_KEY = 'sazyouutau-sing-v2';
   const TPQ = 480;                 // 4分音符あたりのtick（UST準拠）
   const FS = 48000;
@@ -642,11 +649,203 @@ const SING = (() => {
     return out;
   }
   // USTの歌詞（"a か" や "- か" 形式も）から仮名部分だけを取り出す
-  const lyricFromUst = s => { s = s.trim(); const sp = s.lastIndexOf(' '); return toHira(sp >= 0 ? s.slice(sp + 1) : s); };
+  const lyricFromUst = s => { s = s.trim(); if (isEn() || !/[ぁ-んァ-ヶ]/.test(s)) return s; const sp = s.lastIndexOf(' '); return toHira(sp >= 0 ? s.slice(sp + 1) : s); };
+
+  // ---- 英語（CZ式 VCCV）：単語 → 発音 → 音源のエイリアス ----
+  // つなぎ方と長さの決め方は OpenUtau の English VCCV Phonemizer（MIT）を参考にした
+  const EN = (() => {
+    const VOW = new Set('a @ & 0 1 3 6 8 9 A E I O Q e i o u x 8n 9l Ang'.split(' '));
+    const CON = new Set('b ch d dd dh f g h hh j k l m n ng p r s sh t th v w y z zh'.split(' '));
+    const ONSET = new Set('bl br by dr dw dy fl fr fy gl gr gw gy kl kr kw ky my ny pl pr py sf shr sl sw thr thw tr tw vy hy sk sm sn sp st skr skw sky spl spr spy str'.split(' '));
+    const BASE = { '&': '@', 0: '9', 1: 'i', '8n': '8', '9l': '9', Ang: '@' };           // 特別な母音が無いときの代わり
+    const GLIDE = { o: 'w', O: 'w', 8: 'w', A: 'y', I: 'y', E: 'y', Q: 'y', i: 'y', 3: 'r' };
+    const KANA = (() => {                                                                   // かなの歌詞も英語の声で歌えるように
+      const t = {}, v = ['a', 'i', 'o', 'e', 'O'];
+      const put = (s, c) => [...s].forEach((k, i) => { if (k !== '　') t[k] = [...c, v[i]]; });
+      put('あいうえお', []); put('かきくけこ', ['k']); put('がぎぐげご', ['g']); put('さ　すせそ', ['s']); put('ざ　ずぜぞ', ['z']); put('た　　てと', ['t']); put('だ　　でど', ['d']);
+      put('なにぬねの', ['n']); put('はひ　へほ', ['h']); put('ばびぶべぼ', ['b']); put('ぱぴぷぺぽ', ['p']); put('まみむめも', ['m']); put('らりるれろ', ['dd']); put('や　ゆ　よ', ['y']);
+      Object.assign(t, { し: ['sh', 'i'], ち: ['ch', 'i'], つ: ['t', 's', 'o'], じ: ['j', 'i'], ぢ: ['j', 'i'], づ: ['z', 'o'], ふ: ['f', 'o'], わ: ['w', 'a'], を: ['O'], ん: ['x', 'n'], ゔ: ['v', 'o'] });
+      return t;
+    })();
+    const SMALLV = { ゃ: 'a', ゅ: 'o', ょ: 'O', ぁ: 'a', ぃ: 'i', ぅ: 'o', ぇ: 'e', ぉ: 'O' };
+    let dict = null;
+    async function load(url) {
+      if (dict) return;
+      const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const m = new Map(); for (const l of (await r.text()).split('\n')) { const k = l.indexOf(' '); if (k > 0) m.set(l.slice(0, k), l.slice(k + 1)); }
+      dict = m;
+    }
+    const norm = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/^[^a-z'\[]+|[^a-z'\]]+$/g, '');
+    function lookup(w) {
+      const f = k => dict?.get(k)?.split('.');
+      let p = f(w) || f(w.replace(/^'+|'+$/g, '')); if (p) return p;
+      const voiced = x => VOW.has(x) || 'b d dd dh g j l m n ng r v w y z zh'.split(' ').includes(x);
+      if (/in'$/.test(w) && (p = f(w.slice(0, -1) + 'g'))) return [...p.slice(0, -1), 'n'];
+      if (/'?s$/.test(w) && (p = f(w.replace(/'?s$/, '')))) { const z = p[p.length - 1]; return [...p, ...(['s', 'z', 'sh', 'ch', 'j', 'zh'].includes(z) ? ['x', 'z'] : [voiced(z) ? 'z' : 's'])]; }
+      if (/ed$/.test(w) && (p = f(w.slice(0, -2)) || f(w.slice(0, -1)))) { const z = p[p.length - 1]; return [...p, ...(z === 't' || z === 'd' ? ['x', 'd'] : [voiced(z) ? 'd' : 't'])]; }
+      if (/ing$/.test(w) && (p = f(w.slice(0, -3)) || f(w.slice(0, -3) + 'e'))) return [...p, 'i', 'ng'];
+      if (w.includes('-')) { const a = w.split('-').filter(Boolean).map(lookup); if (a.length && a.every(Boolean)) return a.flat(); }
+      return null;
+    }
+    function kana(ly) {
+      const s = ly.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); if (!/^[ぁ-ゖ]+$/.test(s) || !KANA[s[0]]) return null;
+      const p = KANA[s[0]].slice(); if (s.length === 1) return p;
+      const v = SMALLV[s[1]]; if (!v || s.length > 2) return null;
+      p[p.length - 1] = v;
+      if ('ゃゅょ'.includes(s[1]) && !'しちじぢ'.includes(s[0])) p.splice(p.length - 1, 0, 'y');
+      return p;
+    }
+    // 1つの歌詞 → { ph:[発音…] } / { raw:'エイリアス' } / null（歌えない）
+    function parse(ly, has) {
+      ly = ly.trim(); if (!ly) return null;
+      if (ly[0] === '?') return has(ly.slice(1)) ? { raw: ly.slice(1) } : null;
+      const h = /\[([^\]]+)\]/.exec(ly);
+      if (h) { const p = h[1].trim().split(/\s+/); return p.every(x => VOW.has(x) || CON.has(x)) && p.some(x => VOW.has(x)) ? { ph: p } : null; }
+      const w = norm(ly), plain = /^[A-Za-z'’‘`\-.,!?;:"“”]+$/.test(ly) && !/^[-_]|-$/.test(ly);
+      const k = kana(ly); if (k) return { ph: k };
+      if (plain && w) { const p = lookup(w); if (p && p.some(x => VOW.has(x))) return { ph: p }; }
+      return has(ly) ? { raw: ly } : null;
+    }
+    const isRaw = (ly, has) => has(ly) && !lookup(norm(ly));
+    // 発音の並び → 音節（[子音…, 母音] と 語末の子音）。母音の間の子音は、英語の語頭に立てる形をなるべく後ろの音節へ
+    function syllables(ph) {
+      ph = ph.slice();
+      for (let i = 0; i < ph.length - 1; i++) {
+        const [a, b] = [ph[i], ph[i + 1]], closed = i + 2 >= ph.length || !VOW.has(ph[i + 2]);
+        if (a === '@' && (b === 'n' || b === 'm')) ph[i] = '&';
+        else if (a === '@' && b === 'ng') ph[i] = 'Ang';
+        else if (a === 'i' && b === 'ng') ph[i] = '1';
+        else if (a === '9' && b === 'r') ph[i] = '0';
+        else if (a === '8' && b === 'n') ph[i] = '8n';
+        else if ((a === '9' || a === 'a') && b === 'l' && closed) ph[i] = '9l';
+      }
+      const out = []; let cc = [];
+      for (const p of ph) {
+        if (!VOW.has(p)) { cc.push(p); continue; }
+        let on = cc, prev = out[out.length - 1];
+        if (prev) {
+          let n = Math.min(3, cc.length);
+          while (n > 0 && !(n === 1 ? cc[cc.length - 1] !== 'ng' : ONSET.has(cc.slice(-n).join('')))) n--;
+          on = n ? cc.slice(-n) : []; prev.coda = cc.slice(0, cc.length - n);
+        }
+        out.push({ on, v: p, coda: [] }); cc = [];
+      }
+      if (out.length) out[out.length - 1].coda = cc;
+      return out;
+    }
+    const pick = (has, ...a) => a.find(x => x && has(x)) || null;
+    const vs = v => BASE[v] ? [v, BASE[v]] : [v];
+    // 母音＋語末の子音をつなげた名前（8n・9l・Ang は子音まで含んだ母音）
+    const join = (v, k) => { let s = (v === '8n' && k[0] === 'n') || (v === '9l' && k[0] === 'l') || (v === 'Ang' && k[0] === 'ng') ? v + k.slice(1).join('') : v + k.join('');
+      s = s.replace(/^Angk/, 'Ank').replace(/ngk/, 'nk'); return { ir: 'Er', er: 'Ar', '6r': 'or', '9r': '0r', '@m': '&m', '@n': '&n', '@ng': 'Ang', al: '9l', Ol: '0l' }[s] || s; };
+    // 子音の連なり（nt・rst など）を持っている音でつなぐ
+    function chain(k, has, end) {
+      const out = []; let i = 0;
+      while (i < k.length - 1) {
+        let n = k.length - i, a = null;
+        for (; n >= 2 && !a; n--) { const s = k.slice(i, i + n).join('').replace(/ngk/, 'nk'), last = i + n === k.length; a = pick(has, last && end ? s + '-' : null, s, s + '-'); if (a) break; }
+        if (!a) { i++; continue; } out.push(a); i += n - 1;
+      }
+      return out;
+    }
+    function ending(v, k, has) {
+      if (!k.length) return [pick(has, ...vs(v).map(x => x + '-'))].filter(Boolean);
+      const all = pick(has, ...vs(v).map(x => join(x, k) + '-')); if (all) return [all];
+      const tail = chain(k, has, true);
+      const head = tail.length ? pick(has, ...vs(v).map(x => join(x, k.slice(0, 1))), ...vs(v).map(x => join(x, k.slice(0, 1)) + '-')) : pick(has, ...vs(v).map(x => join(x, k.slice(0, 1)) + '-'));
+      return [head, ...tail].filter(Boolean);
+    }
+    // 音節の頭。[つなぎの音…, 拍に乗る音]
+    function start(on, v, has) {
+      const V = vs(v), c = on.join('');
+      if (!on.length) return [pick(has, ...V.map(x => '-' + x), ...V)];
+      const cs = [c]; if (c === 'hy') cs.unshift('hhy'); if (c === 'h') cs.push('hh');
+      const one = pick(has, ...cs.flatMap(k => V.map(x => '-' + k + x)), ...cs.flatMap(k => V.map(x => k + x))); if (one) return [one];
+      const L = on[on.length - 1], cc = pick(has, '-' + c, c);
+      if (cc) return [cc, pick(has, ...V.map(x => '_' + L + x), ...V.map(x => L + x))];
+      return [pick(has, ...V.map(x => '-' + L + x), ...V.map(x => L + x))];
+    }
+    function inner(on, v, has) {
+      const V = vs(v), c = on.join(''), cs = [c]; if (c === 'hy') cs.unshift('hhy'); if (c === 'h') cs.push('hh');
+      const one = pick(has, ...cs.flatMap(k => V.map(x => k + x))); if (one) return { first: c === 'hy' ? 'hh' : c, list: [one] };
+      const L = on[on.length - 1], cc = pick(has, c), f = c.startsWith('sk') || c.startsWith('sp') || c.startsWith('st') ? c.slice(0, 2) : on[0];
+      if (cc) return { first: f, list: [cc, pick(has, ...V.map(x => '_' + L + x), ...V.map(x => L + x))] };
+      return { first: L, list: [pick(has, ...V.map(x => L + x))] };
+    }
+    function link(v1, k, on, v2, has) {
+      const V1 = vs(v1), V2 = vs(v2); k = k.slice(); on = on.slice();
+      if (!on.length && k.length && k[k.length - 1] !== 'ng') on = [k.pop()];                // 語末の子音を次の母音につなげて歌う
+      if (!on.length && !k.length) {
+        const vv = pick(has, ...V1.flatMap(a => V2.map(b => a + b))); if (vv) return [vv];
+        const g = GLIDE[v1]; if (g && v1 !== v2) { const a = pick(has, `${v1} ${g}`), b = pick(has, ...V2.map(x => g + x)); if (a && b) return [a, b]; }
+        return [pick(has, ...V2.map(x => '_' + x), ...V2)];
+      }
+      if (!on.length) return [...ending(v1, k, has), pick(has, ...V2.map(x => '_' + x), ...V2)];
+      const { first, list } = inner(on, v2, has), fs = [first, first === 'h' ? 'hh' : null, on[0]].filter(Boolean);
+      if (!k.length) return [pick(has, ...V1.flatMap(a => fs.map(f => `${a} ${f}`))), ...list];
+      const whole = pick(has, ...V1.flatMap(a => fs.map(f => `${join(a, k)} ${f}`))); if (whole) return [whole, ...list];
+      const cc = pick(has, ...fs.map(f => `${k[k.length - 1]} ${f}`));
+      const mid = chain(k, has, !cc), head = pick(has, ...V1.map(a => join(a, k)), ...V1.map(a => join(a, k.slice(0, 1))), ...V1.map(a => join(a, k.slice(0, 1)) + '-'));
+      return [head, ...(head && head === join(v1, k) ? [] : mid), cc, ...list];
+    }
+    // 音符の並び → まとまり（休符で区切る）ごとの { a:エイリアス, t:開始tick, base } と、音符ごとの表示
+    // preTicks(alias) は先行発声の長さ（tick）
+    function plan(ns, has, preTicks) {
+      const groups = [], label = new Map(), miss = new Set(); let g = null, word = null;
+      const syl = [];                                                                         // {t, end, on, v, coda, raw, brk, i}
+      for (const n of ns) {
+        const cont = g && n.t === g.end; if (!cont) { g = { end: 0 }; word = null; }
+        const end = n.t + n.len; g.end = end;
+        const ext = n.ly === 'ー' || n.ly === '-' || /^\+[~*]/.test(n.ly);
+        if ((n.ly === '+' || ext) && cont && syl.length) {
+          const last = syl[syl.length - 1];
+          if (last.miss) { miss.add(n.i); last.end = end; syl[syl.length - 1] = last; continue; }
+          if (n.ly === '+' && word?.length) { const s = word.shift(); syl.push({ ...s, t: n.t, end, i: n.i }); word._last = syl.length - 1; }
+          else last.end = end;
+          continue;
+        }
+        flushWord();
+        const p = parse(n.ly, has);
+        if (!p) { miss.add(n.i); syl.push({ miss: true, t: n.t, end, brk: true, i: n.i }); word = null; g = { end: -1 }; continue; }
+        if (p.raw) { syl.push({ raw: p.raw, t: n.t, end, brk: !cont, i: n.i }); word = null; continue; }
+        const ss = syllables(p.ph); word = ss.slice(1); syl.push({ ...ss[0], t: n.t, end, brk: !cont, i: n.i }); word._last = syl.length - 1;
+      }
+      flushWord();
+      // 音符より音節が多い単語は、最後の音符を分けて歌う
+      function flushWord() {
+        if (!word?.length) { word = null; return; }
+        const s = syl[syl.length - 1], N = word.length + 1, d = (s.end - s.t) / N, t0 = s.t; const end = s.end;
+        s.end = t0 + d; word.forEach((w, k) => syl.push({ ...w, t: t0 + d * (k + 1), end: k === N - 2 ? end : t0 + d * (k + 2), i: s.i })); word = null;
+      }
+      let cur = null, prev = null;
+      const add = (list, t, room, i, isEnd) => {                                             // 後ろから順に、次の音の先行発声ぶんずつ手前へ置く
+        list = list.filter(Boolean); if (!list.length) return;
+        const off = [isEnd ? preTicks(list[list.length - 1]) : 0]; for (let k = list.length - 1; k > 0; k--) off.push(off[off.length - 1] + preTicks(list[k]));
+        const m = room > 0 ? Math.min(1, room * 0.7 / Math.max(1, off[off.length - 1])) : 1;
+        list.forEach((a, k) => cur.units.push({ a, t: t - off[list.length - 1 - k] * m, base: !isEnd && k === list.length - 1 }));
+        label.set(i, [label.get(i), ...list].filter(Boolean).join('・'));
+      };
+      const close = () => { if (prev && !prev.raw && cur) add(ending(prev.v, prev.coda, has), prev.end, prev.end - prev.t, prev.i, true); if (cur && prev) cur.end = prev.end; prev = null; };
+      for (const s of syl) {
+        if (s.brk) { close(); cur = null; }
+        if (s.miss) continue;
+        if (!cur) { cur = { units: [], start: s.t, end: 0 }; groups.push(cur); prev = null; }
+        if (s.raw) { if (prev && !prev.raw) { add(ending(prev.v, prev.coda, has), prev.end, prev.end - prev.t, prev.i, true); } cur.units.push({ a: s.raw, t: s.t, base: true }); label.set(s.i, s.raw); }
+        else add(!prev || prev.raw ? start(s.on, s.v, has) : link(prev.v, prev.coda, s.on, s.v, has), s.t, prev ? s.t - prev.t : 0, s.i, false);
+        prev = s;
+      }
+      close();
+      return { groups: groups.filter(x => x.units.length), label, miss };
+    }
+    const count = ly => { const p = parse(ly, () => false); return p?.ph ? syllables(p.ph).length : 1; };
+    return { load, plan, parse, isRaw, count, get ready() { return !!dict; } };
+  })();
 
   // ---- サンプル曲：「君の席」（作者本人の曲） ----
   // 「歌詞,長さ(tick),音程」を ; でつないだもの。「R,長さ」は休符。テンポは下の tempo
   const KIMI = 'つ,480,59;め,240,59;た,480,59;い,240,59;こ,480,61;こ,480,61;ろ,240,62;に,240,64;わ,1440,57;R,1440;あ,240,59;R,240;た,240,59;か,480,59;い,240,59;ちゃ,720,61;お,240,61;い,240,59;れ,240,61;よ,1440,62;R,1440;ゆ,480,59;が,240,66;む,720,64;み,480,59;な,240,66;も,480,64;に,240,57;わ,1200,57;R,240;あ,1200,62;あ,240,62;ぐ,480,59;にゃ,240,66;り,720,64;へ,480,59;ん,240,66;な,480,64;か,240,69;お,1200,64;R,1440;R,240;な,480,59;き,240,59;た,480,59;い,240,59;こ,480,61;こ,480,61;ろ,240,62;な,240,64;ら,1440,57;R,1440;や,480,59;さ,240,59;し,720,59;さ,480,61;で,480,61;つ,240,59;つ,240,61;も,1440,62;R,1440;お,480,59;か,240,66;し,480,64;も,240,59;ふ,480,59;う,240,66;せ,480,64;ん,240,57;も,1200,57;R,240;あ,1200,62;あ,240,62;ぜ,480,59;ん,240,66;ぶ,720,64;き,480,59;み,240,66;の,480,64;も,240,69;の,1200,64;R,1680;ほ,960,64;じ,480,66;ちゃ,1440,62;りょ,960,61;く,480,61;ちゃ,480,62;R,960;と,1440,64;と,1440,62;と,1440,69;と,1200,64;R,240;あ,960,64;あ,480,66;る,1440,62;ぐ,960,61;れ,480,61;い,960,62;と,480,66;と,1200,59;R,4560;さ,240,59;い,240,59;しょ,240,66;の,480,64;R,240;て,120,59;い,360,59;しゃ,240,66;え,480,64;き,240,57;わ,1440,59;R,1440;お,480,59;な,240,66;じ,720,64;ふ,240,59;た,240,59;り,240,69;お,240,66;の,240,64;せ,240,64;て,480,66;R,2400;か,480,59;ら,240,66;の,480,64;R,240;わ,480,59;た,240,66;し,480,64;に,240,57;わ,1440,59;R,1440;や,480,59;さ,240,66;し,720,64;こ,240,59;こ,240,59;ろ,240,69;お,240,66;く,240,64;れ,240,64;る,1440,64;う,720,66;R,720;さ,240,59;い,240,59;ご,240,66;の,480,64;R,240;れ,120,59;R,240;しゃ,360,66;に,480,64;い,240,57;わ,1440,59;R,1440;か,480,59;な,240,66;し,720,64;ぼ,240,59;く,240,59;だ,240,69;け,240,66;の,240,64;せ,240,64;て,480,66;R,2400;か,480,59;ら,240,66;の,480,64;R,240;ぼ,240,59;く,240,59;の,240,66;せ,480,64;き,240,57;わ,1440,59;R,1440;ぼ,240,59;く,240,59;じゃ,240,66;な,480,64;い,240,64;き,240,59;み,240,59;に,240,69;あ,240,66;げ,240,64;る,240,64;う,480,66';
+  // Daisy Bell（作詞・作曲：Harry Dacre、1892年）。「+」は単語の次の音節、「ー」は伸ばし
+  const DAISY = 'Daisy,1440,74;+,1440,71;Daisy,1440,67;+,1440,62;give,480,64;me,480,66;your,480,67;answer,960,64;+,480,67;do,2400,62;R,480;I\'m,1440,69;half,1440,74;crazy,1440,71;+,1440,67;all,480,64;for,480,66;the,480,67;love,960,69;of,480,71;you,1920,69;R,480;it,480,71;won\'t,480,72;be,480,71;a,480,69;stylish,960,74;+,480,71;marriage,480,69;+,1440,67;R,480;I,480,69;can\'t,960,71;afford,480,67;+,960,64;a,480,67;carriage,480,64;+,1440,62;R,480;but,480,62;you\'ll,960,67;look,480,71;sweet,960,69;upon,480,62;+,960,67;the,480,71;seat,480,69;of,480,71;a,480,72;bicycle,480,74;+,480,71;+,480,67;built,960,69;for,480,62;two,2400,67';
   const ustSong = (tempo, str) => {
     const notes = []; let t = 0;
     for (const tok of str.split(';')) { const [ly, len, midi] = tok.split(','); const n = +len; if (ly !== 'R') notes.push({ t, len: n, midi: +midi, ly }); t += n; }
@@ -654,13 +853,15 @@ const SING = (() => {
   };
   const SAMPLES = {
     kimi: { title: '君の席（砂上電力）', ...ustSong(170, KIMI) },
+    daisy: { title: 'Daisy Bell（英語）', voice: 'en110', ...ustSong(190, DAISY) },
   };
   const DEFAULT_SAMPLE = 'kimi';
-  const SING_VER = '1.2';
-  const sampleState = k => { const { title, ...rest } = SAMPLES[k]; return { ...structuredClone(rest), cv: true }; };
+  const SING_VER = '1.3';
+  const sampleState = k => { const { title, voice, ...rest } = SAMPLES[k]; return { voice: voice || DEFAULT_VOICE, ...structuredClone(rest), cv: true }; };
 
   // ---- 状態 ----
   let st = load();
+  const isEn = () => VOICES[st.voice].lang === 'en';
   let sel = -1, mode = 'write', snap = 240, ppt = 0.15;
   let koe = null, bank = null, wl = null, voiceErr = '', loading = null;
   const pcmCache = new Map(), noteCache = new Map();
@@ -674,7 +875,7 @@ const SING = (() => {
         // 前のサンプル曲（さくらさくら・きらきら星）が、手を加えずにそのまま保存されているだけなら、新しいサンプルに置き換える
         const n0 = s.notes[0] || {};
         if ((s.tempo === 72 && s.notes.length === 50 && n0.ly === 'さ') || (s.tempo === 104 && s.notes.length === 42 && n0.ly === 'お')) return sampleState(DEFAULT_SAMPLE);
-        return { ...sampleState(DEFAULT_SAMPLE), ...s, cv: s.cv !== false };
+        return { ...sampleState(DEFAULT_SAMPLE), ...s, voice: VOICES[s.voice] ? s.voice : DEFAULT_VOICE, cv: s.cv !== false };
       }
     } catch {}
     return sampleState(DEFAULT_SAMPLE);
@@ -683,29 +884,52 @@ const SING = (() => {
   const sorted = () => st.notes.map((n, i) => ({ ...n, i })).sort((a, b) => a.t - b.t || b.midi - a.midi);
 
   // ---- 読み込み ----
+  let loadId = 0;
+  function setVoice(id) {
+    if (!VOICES[id] || id === st.voice) return;
+    stop(); st.voice = id; save();
+    loadId++; loading = null; bank = null; suffixList = null; voiceErr = ''; lastMix = null; pcmCache.clear(); noteCache.clear();
+    voiceUi(); refreshButtons(); paint(); ensureVoice();
+  }
+  function voiceUi() {
+    if (!el.voice) return;
+    el.voice.value = st.voice; const en = isEn();
+    document.getElementById('sgCv').hidden = en;
+    el.bulk.placeholder = en ? 'Daisy, Daisy, give me your answer, do' : 'さくら さくら やよいのそらは';
+    document.getElementById('sgBulkNote').textContent = en ? BULK_EN : BULK_JA;
+  }
+  const BULK_JA = 'ひらがなで歌詞を書いて「流し込む」を押すと、選んでいる音符（なければ最初の音符）から順に1文字ずつ入ります。「きゃ」などの小さい字はまとめて1音になります。';
+  const BULK_EN = '英語の歌詞を書いて「流し込む」を押すと、選んでいる音符（なければ最初の音符）から順に1単語ずつ入ります。2音節以上の単語は、足りないぶんの音符に「+」が入ります。';
   function ensureVoice() {
     if (loading) return loading;
+    const my = ++loadId, V = VOICES[st.voice], old = () => my !== loadId;
     loading = (async () => {
-      setStatus('声を読み込み中…');
+      setStatus(`声を読み込み中…（${V.name}）`);
       try { koe = await import(KOE_BASE + 'index.js'); }
       catch (e) { voiceErr = '歌声エンジンを読み込めませんでした。通信状況を確認して、ページを開き直してください。'; throw e; }
-      const url = new URL(VOICE_URL, location.href).href;
-      try { bank = await koe.VoiceBank.load(url); }
+      if (old()) return loading;
+      if (V.lang === 'en') { try { await EN.load(DICT_URL); } catch (e) { if (!old()) voiceErr = '英語の発音辞書を読み込めませんでした。通信状況を確認して、ページを開き直してください。'; throw e; } }
+      const url = new URL(V.url, location.href).href; let b;
+      try { b = await koe.VoiceBank.load(url); }
       catch (e) {
         // 部分読み込み（Range）に応じないサーバーでは、ファイル全体を読み込んでから使う
         console.warn('Range読み込みに失敗、全体を読み込みます:', e);
-        try { bank = await koe.VoiceBank.load(await fetchWhole(url)); }
-        catch (e2) { voiceErr = `注寝とととの声のデータ（voice/tototo.koe）を読み込めませんでした（${e2.message || e2}）。音符の編集はできます。`; throw e2; }
+        if (old()) return loading;
+        try { b = await koe.VoiceBank.load(await fetchWhole(url, old)); }
+        catch (e2) { if (!old()) voiceErr = `注寝とととの声のデータ（${V.url}）を読み込めませんでした（${e2.message || e2}）。音符の編集はできます。`; throw e2; }
       }
-      try { wl = await koe.Worldline.load({ scriptUrl: KOE_BASE + 'world/worldline.js' }); }
-      catch (e) { voiceErr = '合成エンジン（worldline）を読み込めませんでした。'; throw e; }
-      setStatus(`準備できました（${Object.keys(bank.manifest.phonemes).length}音素）。▶ 歌う を押してください。`);
+      if (old()) return loading;
+      try { wl = wl || await koe.Worldline.load({ scriptUrl: KOE_BASE + 'world/worldline.js' }); }
+      catch (e) { if (!old()) voiceErr = '合成エンジン（worldline）を読み込めませんでした。'; throw e; }
+      if (old()) return loading;
+      bank = b;
+      setStatus(`準備できました（${V.name}・${Object.keys(bank.manifest.phonemes).length}音素）。▶ 歌う を押してください。`);
       paint();
-    })().catch(e => { console.error(e); setStatus(voiceErr || String(e), true); refreshButtons(); });
+    })().catch(e => { console.error(e); if (old()) return loading; setStatus(voiceErr || String(e), true); refreshButtons(); });
     return loading;
   }
 
-  async function fetchWhole(url) {
+  async function fetchWhole(url, old) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const total = +res.headers.get('Content-Length') || 0;
@@ -713,6 +937,7 @@ const SING = (() => {
     const reader = res.body.getReader(), chunks = []; let got = 0;
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
+      if (old()) { reader.cancel(); throw new Error('中断'); }
       chunks.push(value); got += value.length;
       setStatus(`声のデータを読み込み中… ${Math.round(got / total * 100)}%（初回のみ・約${Math.round(total / 1e6)}MB）`);
       if (el.prog) el.prog.style.width = (got / total * 100).toFixed(1) + '%';
@@ -722,10 +947,11 @@ const SING = (() => {
   }
 
   // 歌詞＋直前の母音＋音程 → 音源のエイリアス
-  const nextPv = (ly, p) => ly === 'ー' ? (p === '-' ? 'a' : p) : vowelOf(ly);
+  const isExt = ly => ly === 'ー' || ly === '+';
+  const nextPv = (ly, p) => isExt(ly) ? (p === '-' ? 'a' : p) : vowelOf(ly);
   function resolve(ly, pv, midi) {
     if (!bank) return null;
-    if (ly === 'ー') ly = VOWEL_KANA[pv] || 'あ';
+    if (isExt(ly)) ly = VOWEL_KANA[pv] || 'あ';
     const names = bank.manifest.phonemes;
     const has = a => Object.hasOwn(names, a);
     if (has(ly)) return ly;
@@ -755,7 +981,51 @@ const SING = (() => {
   // 連続音は先行発声が長いので、2音目以降は手前90msだけ残して前の音と35msクロスフェードする（koeのデモと同じ考え方）
   // 休符で区切られたフレーズができるたびに onPhrase(波形, 開始サンプル) を呼ぶ → できたところから鳴らせる
   const LEAD0 = 0.4;
+  // 英語：まとまりごとに、つなぎの音も含めて worldline のフレーズ合成で一度に作る（音どうしは WORLD の上でなめらかに混ざる）
+  const enPreMs = a => (bank.manifest.phonemes[a].pre || 0) / FS * 1000;
+  const enPlan = (ns, msPerTick) => EN.plan(ns, a => bank.has(a), a => enPreMs(a) / msPerTick);
+  async function renderMixEn(notes, onProgress, onPhrase) {
+    const mpt = 60000 / st.tempo / TPQ;
+    const ns = notes.map((n, i) => ({ ...n, i }));
+    for (let k = 0; k < ns.length - 1; k++) if (ns[k].t + ns[k].len > ns[k + 1].t) ns[k].len = Math.max(30, ns[k + 1].t - ns[k].t);
+    const { groups } = enPlan(ns, mpt), all = bank.manifest.phonemes;
+    const uniq = [...new Set(groups.flatMap(g => g.units.map(u => u.a)))], queue = uniq.slice(); let got = 0, done = 0; const parts = [];
+    await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) { await getPcm(queue.shift()); onProgress?.(++got / uniq.length * 0.3); } }));
+    for (const g of groups) {
+      await new Promise(r => setTimeout(r, 0)); if (abort) return null;
+      const u = g.units.map(x => ({ ...x, T: x.t * mpt, e: all[x.a] }));
+      u.forEach((x, k) => {
+        x.dur = Math.max(10, (k < u.length - 1 ? u[k + 1].T : g.end * mpt) - x.T);
+        const pre = x.e.pre / FS * 1000, ov = x.e.overlap / FS * 1000, p = u[k - 1], r = p ? Math.min(1, p.dur * (p.base ? 0.6 : 1) / Math.max(1, pre)) : 1;
+        x.full = pre; x.pre = pre * r; x.ov = p ? Math.max(5, ov * r) : 0;
+      });
+      const T0 = u[0].T - u[0].pre, units = [];
+      for (let k = 0; k < u.length; k++) {
+        const x = u[k], nx = u[k + 1], len = Math.max(10, x.pre + x.dur - (nx ? nx.pre - nx.ov : 0)), con = x.e.consonant / FS * 1000, skip = x.full - x.pre;
+        units.push({ pcm: await getPcm(x.a), posMs: x.T - x.pre - T0, skipMs: skip, lengthMs: len, requiredLengthMs: Math.ceil(Math.max(len + skip, con) / 50 + 0.5) * 50,
+          consonantMs: con, fadeInMs: Math.min(len / 2, k ? x.ov : 5), fadeOutMs: Math.min(len / 2, nx ? nx.ov : 35) });
+      }
+      const mel = ns.filter(n => n.t >= g.start && n.t < g.end).map(n => ({ T: n.t * mpt - T0, m: n.midi }));
+      const pitch = t => {                                                                    // 拍の45ms前から35ms後にかけて次の高さへ
+        let k = 0; while (k < mel.length - 1 && t >= mel[k + 1].T - 45) k++;
+        if (!k) return midiHz(mel[0].m); const q = Math.min(1, (t - mel[k].T + 45) / 80);
+        return midiHz(mel[k - 1].m + (mel[k].m - mel[k - 1].m) * (1 - Math.cos(Math.PI * q)) / 2);
+      };
+      const buf = wl.renderPhrase({ units, pitch, gender: st.gender, tension: st.tension, breathiness: st.breath, tempo: st.tempo });
+      onProgress?.(0.3 + ++done / groups.length * 0.7);
+      if (abort) return null; if (!buf) continue;
+      const s0 = Math.max(0, Math.round((LEAD0 + T0 / 1000) * FS)); limit(buf); parts.push([buf, s0]); onPhrase?.(buf, s0);
+    }
+    return mixDown(parts);
+  }
+  function limit(buf) { for (let i = 0; i < buf.length; i++) { const v = buf[i]; if (v > 0.9) buf[i] = 0.9 + Math.tanh((v - 0.9) * 10) / 10; else if (v < -0.9) buf[i] = -0.9 - Math.tanh((-v - 0.9) * 10) / 10; } }
+  function mixDown(parts) {
+    const total = parts.length ? Math.max(...parts.map(([b, s0]) => s0 + b.length)) + FS / 4 : FS, mix = new Float32Array(total);
+    for (const [b, s0] of parts) for (let i = 0; i < b.length; i++) mix[s0 + i] += b[i];
+    return mix;
+  }
   async function renderMix(notes, onProgress, onPhrase) {
+    if (isEn()) return renderMixEn(notes, onProgress, onPhrase);
     const LEADCAP = 90, XF = 35, MINXF = 5, TAIL = 10;
     const msPerTick = 60000 / st.tempo / TPQ;
     // 単音化：重なりは後ろの音符の頭で切る
@@ -895,7 +1165,7 @@ const SING = (() => {
       const mix = await renderMix(notes, p => { el.prog.style.width = (p * 100).toFixed(1) + '%'; if (T0 === null) setStatus(`${label}… ${Math.round(p * 100)}%`); }, onPhrase);
       if (!mix || abort) return;
       lastMix = mix;
-      const miss = notes.filter(n => !resolve(n.ly, '-', n.midi) && !resolve(n.ly, 'a', n.midi)).length;
+      const miss = isEn() ? enPlan(notes.map((n, i) => ({ ...n, i })), msPerTick).miss.size : notes.filter(n => !resolve(n.ly, '-', n.midi) && !resolve(n.ly, 'a', n.midi)).length;
       setStatus(miss ? `再生中（歌えない歌詞が ${miss} 個あります。赤い縞の音符を確認してください）` : '再生中', !!miss);
       if (T0 !== null) {
         const myRun = srcs;
@@ -925,17 +1195,22 @@ const SING = (() => {
   }
   // 各音符の連続音エイリアス（「- さ」「a く」…）。前の音符と隙間なくつながっていれば前の母音、休符のあとは「-」
   function vcv() {
+    if (isEn()) {
+      const ord = sorted(), label = new Map(ord.map(n => [n.i, n.ly]));
+      const p = bank ? enPlan(ord.map((n, k) => ({ ...n, len: ord[k + 1] ? Math.min(n.len, Math.max(30, ord[k + 1].t - n.t)) : n.len })), 60000 / st.tempo / TPQ) : { label: new Map(), miss: new Set() };
+      return { label, miss: p.miss, alias: p.label };
+    }
     const ord = sorted(), label = new Map(), miss = new Set(); let pv = '-', prevEnd = -1;
     for (const n of ord) {
       const p = st.cv && n.t === prevEnd ? pv : '-';
-      const kana = n.ly === 'ー' ? (VOWEL_KANA[p] || 'あ') : n.ly;
+      const kana = isExt(n.ly) ? (VOWEL_KANA[p] || 'あ') : n.ly;
       const a = bank ? resolve(n.ly, p, n.midi) : null;
       if (bank && !a) miss.add(n.i);
       label.set(n.i, !st.cv ? kana : (a || `${p} ${kana}`));
       pv = (!bank || a) ? nextPv(n.ly, p) : '-';
       prevEnd = n.t + n.len;
     }
-    return { label, miss };
+    return { label, miss, alias: label };
   }
   function paint() {
     const { label, miss } = vcv();
@@ -955,8 +1230,8 @@ const SING = (() => {
     const n = st.notes[sel];
     if (!n) { el.panel.innerHTML = `<span class="empty">音符をタップすると、ここで歌詞・音程・長さを変えられます。</span>`; return; }
     el.panel.innerHTML = `
-      <label class="grp"><span class="lbl">歌詞</span><input type="text" id="sgLyric" value="${esc(n.ly)}" maxlength="8" enterkeyhint="next" autocomplete="off"></label>
-      <span class="grp"><span class="lbl">連続音</span><span class="val" id="sgAlias" style="min-width:4.5em">${esc(vcv().label.get(sel))}</span></span>
+      <label class="grp"><span class="lbl">歌詞</span><input type="text" id="sgLyric" value="${esc(n.ly)}" maxlength="${isEn() ? 40 : 8}" autocapitalize="off" spellcheck="false" enterkeyhint="next" autocomplete="off"></label>
+      <span class="grp"><span class="lbl">${isEn() ? '発音' : '連続音'}</span><span class="val" id="sgAlias" style="min-width:4.5em">${esc(vcv().alias.get(sel) || '—')}</span></span>
       <span class="grp"><span class="lbl">音程</span><button class="sg-btn" data-act="down" aria-label="半音下げる">▼</button><span class="val">${midiName(n.midi)}</span><button class="sg-btn" data-act="up" aria-label="半音上げる">▲</button></span>
       <span class="grp"><span class="lbl">長さ</span><button class="sg-btn" data-act="shorter" aria-label="短くする">−</button><span class="val">${lenName(n.len)}</span><button class="sg-btn" data-act="longer" aria-label="長くする">＋</button></span>
       <span class="grp"><span class="lbl">位置</span><button class="sg-btn" data-act="left" aria-label="前へ">◀</button><button class="sg-btn" data-act="right" aria-label="後ろへ">▶</button></span>
@@ -967,9 +1242,9 @@ const SING = (() => {
   }
   // 歌詞の入力中：自分と後ろの音符の連続音表示を更新（入力欄のフォーカスは保つ）
   function paintNoteText() {
-    const { label, miss } = vcv();
+    const { label, miss, alias } = vcv();
     el.grid.querySelectorAll('.note').forEach(d => { const i = +d.dataset.i; d.textContent = label.get(i); d.classList.toggle('miss', miss.has(i)); });
-    const a = document.getElementById('sgAlias'); if (a) a.textContent = label.get(sel);
+    const a = document.getElementById('sgAlias'); if (a) a.textContent = alias.get(sel) || '—';
   }
   const lenName = l => ({ 120: '1/16', 240: '1/8', 360: '付点1/8', 480: '1/4', 720: '付点1/4', 960: '1/2', 1440: '付点1/2', 1920: '1' }[l] || (l / TPQ).toFixed(2) + '拍');
   function selectNext(dir, focus) {
@@ -990,6 +1265,7 @@ const SING = (() => {
     el.play.textContent = busy ? '合成中…' : '▶ 歌う';
     el.stop.disabled = !src && !busy;
     el.wav.disabled = !lastMix;
+    el.voice.disabled = busy;
     el.modes.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   }
 
@@ -1056,12 +1332,13 @@ const SING = (() => {
     });
     el.grid.addEventListener('pointercancel', () => { down = null; endDrag(); });
   }
-  const nextLyric = () => 'ら';
+  const nextLyric = () => isEn() ? 'la' : 'ら';
   // 置いた音の高さを短く鳴らす（合成済みの音なら即座に）
   let pv = 0;
   async function previewQuiet(n) {
     const my = ++pv; if (busy || src) return;
-    const alias = resolve(n.ly, '-', n.midi); if (!alias || !wl) return;
+    if (!bank || !wl) return;
+    const alias = isEn() ? enPlan([{ ...n, t: 0, len: 480, i: 0 }], 60000 / st.tempo / TPQ).groups[0]?.units.find(u => u.base)?.a : resolve(n.ly, '-', n.midi); if (!alias) return;
     const c = getCtx(); const pcm = await getPcm(alias); if (my !== pv || !pcm) return;
     const entry = bank.manifest.phonemes[alias];
     const a = wl.renderNote({ pcm, pitch: midiHz(n.midi), durationMs: 260, tempo: st.tempo, gender: st.gender, tension: st.tension, breathiness: st.breath, ...koe.leadInFromEntry(entry) });
@@ -1072,7 +1349,8 @@ const SING = (() => {
 
   // ---- 歌詞の流し込み ----
   function pourLyrics() {
-    const mora = splitMora(el.bulk.value); if (!mora.length) return;
+    if (isEn() && !EN.ready) return;
+    const mora = isEn() ? (el.bulk.value.match(/\[[^\]]*\]|[^\s\[]+/g) || []).filter(w => /[A-Za-zぁ-ヶ]/.test(w)).flatMap(w => [w, ...Array(EN.count(w) - 1).fill('+')]) : splitMora(el.bulk.value); if (!mora.length) return;
     const ord = sorted(); let k = Math.max(0, ord.findIndex(n => n.i === sel)); if (sel < 0) k = 0;
     let c = 0; for (; k < ord.length && c < mora.length; k++, c++) st.notes[ord[k].i].ly = mora[c];
     st.cv = false; save(); paint();
@@ -1084,20 +1362,24 @@ const SING = (() => {
   const importLyric = raw => {
     const v = String(raw ?? '').trim();
     if (!v || /^[rR]$/.test(v)) return null;
-    if (/^[+\-~]+$/.test(v) || v === 'ー') return 'ー';
+    if (v === '+' && isEn()) return '+';
+    if (/^[+\-~*]+$/.test(v) || v === 'ー') return 'ー';
     return lyricFromUst(v) || 'ら';
   };
   function applyImport(notes, tempo, name) {
     notes = notes.filter(n => n.len > 0).map(n => ({ ...n, t: Math.round(n.t), len: Math.round(n.len), midi: Math.max(BOTTOM, Math.min(TOP, n.midi)) }))
       .sort((a, b) => a.t - b.t || b.midi - a.midi)
       .filter((n, i, arr) => i === 0 || n.t !== arr[i - 1].t);      // 和音は一番高い音だけ
+    // エイリアス（b& など）で書かれた英語のUSTは、短い単語と取り違えないように音の名前として読む
+    if (isEn() && bank) { const has = a => bank.has(a); if (notes.filter(n => EN.isRaw(n.ly, has)).length > notes.length * 0.3) notes.forEach(n => { if (has(n.ly)) n.ly = '?' + n.ly; }); }
     if (!notes.length) { setStatus(`${name} に音符が見つかりませんでした`, true); return; }
     stop(); st = { ...st, tempo: Math.round(tempo * 100) / 100, notes, cv: true }; sel = -1; save();
     el.tempo.value = st.tempo; lastTotal = 0; layoutIfGrown(); paint(); el.roll.scrollLeft = 0; scrollToNote(sorted()[0]);
-    setStatus(`${name} を読み込みました（${notes.length} 音符 / テンポ ${st.tempo}）`);
+    setStatus(`${name} を読み込みました（${notes.length} 音符 / テンポ ${st.tempo}）` + (!isEn() && notes.filter(n => /^[a-z' ]+$/i.test(n.ly)).length > notes.length / 2 ? '。英語の歌詞のようです。「声」を英語にすると歌えます' : ''));
   }
   async function readFile(file) {
     try {
+      if (isEn()) await ensureVoice();
       const ext = file.name.toLowerCase().split('.').pop();
       if (ext === 'ust') return readUst(file);
       if (ext === 'ustx') return await readUstx(file);
@@ -1181,21 +1463,23 @@ const SING = (() => {
   async function sjis(text) {
     try { if (!koe) koe = await import(KOE_BASE + 'index.js'); return koe.encodeShiftJis(text); } catch { return null; }
   }
+  // 書き出す歌詞。英語の伸ばしは OpenUtau の「+~」にする
+  const outLabels = () => { const { label } = vcv(); if (isEn()) for (const [i, v] of label) if (v === 'ー') label.set(i, '+~'); return label; };
   async function writeUst() {
     const ord = sorted(); const lines = ['[#VERSION]', 'UST Version1.2', '[#SETTING]', `Tempo=${st.tempo}`, 'Tracks=1', 'ProjectName=砂上天獄', 'Mode2=True'];
     let t = 0, idx = 0; const push = (len, ly, midi) => lines.push(`[#${String(idx++).padStart(4, '0')}]`, `Length=${len}`, `Lyric=${ly}`, `NoteNum=${midi}`, 'PreUtterance=', 'Intensity=100', 'Modulation=0');
-    const { label } = vcv();
+    const label = outLabels();
     for (const n of ord) { if (n.t > t) push(n.t - t, 'R', 60); const len = Math.max(1, n.len); push(len, label.get(n.i), n.midi); t = n.t + len; }
     lines.push('[#TRACKEND]', '');
     const bytes = await sjis(lines.join('\r\n')) || new TextEncoder().encode(lines.join('\r\n').replace('UST Version1.2', 'UST Version1.2\r\nCharset=UTF-8'));
     download(new Blob([bytes], { type: 'application/octet-stream' }), 'tototo.ust');
   }
   function writeUstx() {
-    const ord = sorted(), { label } = vcv(); const q = v => JSON.stringify(String(v));
+    const ord = sorted(), label = outLabels(); const q = v => JSON.stringify(String(v));
     const end = ord.reduce((m, n) => Math.max(m, n.t + n.len), 0);
     const L = ['name: ' + q('砂上天獄'), "comment: ''", 'output_dir: Vocal', 'cache_dir: UCache', 'ustx_version: 0.6', `resolution: ${TPQ}`, `bpm: ${st.tempo}`, 'beat_per_bar: 4', 'beat_unit: 4',
       'tempos:', '- position: 0', `  bpm: ${st.tempo}`, 'time_signatures:', '- bar_position: 0', '  beat_per_bar: 4', '  beat_unit: 4',
-      'tracks:', '- phonemizer: OpenUtau.Core.DefaultPhonemizer', '  track_name: ' + q('注寝ととと'), '  mute: false', '  solo: false', '  volume: 0',
+      'tracks:', '- phonemizer: ' + (isEn() ? 'OpenUtau.Plugin.Builtin.EnglishVCCVPhonemizer' : 'OpenUtau.Core.DefaultPhonemizer'), '  track_name: ' + q('注寝ととと'), '  mute: false', '  solo: false', '  volume: 0',
       'voice_parts:', `- duration: ${end + TPQ * 4}`, '  name: ' + q('注寝ととと'), "  comment: ''", '  track_no: 0', '  position: 0', '  notes:'];
     for (const n of ord) L.push(`  - position: ${n.t}`, `    duration: ${n.len}`, `    tone: ${n.midi}`, `    lyric: ${q(label.get(n.i))}`,
       '    pitch:', '      data:', '      - {x: -25, y: 0, shape: io}', '      - {x: 25, y: 0, shape: io}', '      snap_first: true',
@@ -1205,7 +1489,7 @@ const SING = (() => {
     download(new Blob([L.join('\n')], { type: 'text/yaml' }), 'tototo.ustx');
   }
   async function writeMidi() {
-    const ord = sorted(), { label } = vcv(); const ev = [];
+    const ord = sorted(), label = outLabels(); const ev = [];
     const vlq = v => { const b = [v & 0x7f]; while ((v >>= 7)) b.unshift((v & 0x7f) | 0x80); return b; };
     const meta = (type, bytes) => [0xff, type, ...vlq(bytes.length), ...bytes];
     const name = await sjis('注寝ととと') || new TextEncoder().encode('tototo');
@@ -1244,11 +1528,13 @@ const SING = (() => {
       <p>「書く」で空いているところをタップすると音符が置けます。音符はドラッグで移動、右端のドラッグで長さを変えられます。</p>
       <p>歌詞はふつうに「あいうえお」とひらがなで入れます。このままだと、音は前の音とつながらず、ひとつずつ歌います。</p>
       <p>「連続音にして歌う」を押すと、前の音とのつながりから連続音（「a か」など）に変わって、そのまま歌います。歌詞や音符を書き換えると、またふつうの状態に戻るので、もう一度押してください。読み込んだ曲とサンプル曲は、はじめから連続音になっています。</p>
-      <p class="sg-ver">歌声エンジン：<a href="https://github.com/onjmin/koe" target="_blank" rel="noopener">@onjmin/koe</a>（MIT）・OpenUtau worldline（MIT）／ WORLD ボコーダ（修正BSD）</p>
+      <p>「声」で歌う声を選べます。英語の声では、音符に英単語をそのまま入れてください（例：Daisy）。2音節以上の単語は、次の音符に「+」を入れると続きの音節を歌います。同じ音を伸ばすときは「ー」です。辞書にない単語は [d A z E] のように発音記号（CZ式）で、音源の音を直接使うときは b& のように名前で入れられます。ひらがなの歌詞も英語の声で歌えます。</p>
+      <p class="sg-ver">歌声エンジン：<a href="https://github.com/onjmin/koe" target="_blank" rel="noopener">@onjmin/koe</a>（MIT）・OpenUtau worldline（MIT）／ WORLD ボコーダ（修正BSD）<br>英語の発音：CMU Pronouncing Dictionary（<a href="https://github.com/words/cmu-pronouncing-dictionary" target="_blank" rel="noopener">cmu-pronouncing-dictionary</a>）／ つなぎ方は OpenUtau の English VCCV Phonemizer（MIT）を参考にしています</p>
     </div>
   </div>
   <div class="sg-status" id="sgStatus" role="status">読み込み中…</div>
   <div class="sg-prog"><i id="sgProg"></i></div>
+  <div class="sg-bar"><label>声 <select id="sgVoice">${Object.entries(VOICES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select></label></div>
   <div class="sg-bar">
     <button class="sg-btn main" id="sgPlay">▶ 歌う</button>
     <button class="sg-btn" id="sgCv">連続音にして歌う</button>
@@ -1272,7 +1558,7 @@ const SING = (() => {
     <summary>歌詞の流し込み・声の調整・ファイル</summary>
     <div class="in">
       <div class="stack">
-        <label for="sgBulk" class="sg-note">ひらがなで歌詞を書いて「流し込む」を押すと、選んでいる音符（なければ最初の音符）から順に1文字ずつ入ります。「きゃ」などの小さい字はまとめて1音になります。</label>
+        <label for="sgBulk" class="sg-note" id="sgBulkNote"></label>
         <textarea id="sgBulk" placeholder="さくら さくら やよいのそらは"></textarea>
         <div class="sg-files"><button class="sg-btn" id="sgPour">流し込む</button></div>
       </div>
@@ -1301,8 +1587,9 @@ const SING = (() => {
     { const hb = $('sgHelpBtn'), hd = $('sgHelpBody');
       hb.addEventListener('click', () => { const o = hd.hidden; hd.hidden = !o; hb.setAttribute('aria-expanded', String(o)); }); }
     el = { status: $('sgStatus'), prog: $('sgProg'), play: $('sgPlay'), stop: $('sgStop'), tempo: $('sgTempo'), roll: $('sgRoll'), grid: $('sgGrid'),
-      ticks: $('sgTicks'), keys: $('sgKeys'), head: $('sgHead'), panel: $('sgPanel'), bulk: $('sgBulk'), wav: $('sgWav'), modes: [...document.querySelectorAll('[data-mode]')] };
-    el.tempo.value = st.tempo;
+      ticks: $('sgTicks'), keys: $('sgKeys'), head: $('sgHead'), panel: $('sgPanel'), voice: $('sgVoice'), bulk: $('sgBulk'), wav: $('sgWav'), modes: [...document.querySelectorAll('[data-mode]')] };
+    el.tempo.value = st.tempo; voiceUi();
+    el.voice.addEventListener('change', () => setVoice(el.voice.value));
     lastTotal = 0; layoutIfGrown(); paint(); refreshButtons();
     // 最初の音符が見える位置へ
     const first = sorted()[0]; el.roll.scrollTop = first ? Math.max(0, (TOP - first.midi) * 22 - el.roll.clientHeight / 2) : (TOP - 67) * 22;
@@ -1330,7 +1617,7 @@ const SING = (() => {
     $('sgReset').addEventListener('click', () => {
       const k = $('sgSample').value;
       if (!confirm(`「${SAMPLES[k].title}」を読み込みますか？（今の曲は消えます）`)) return;
-      stop(); st = sampleState(k); sel = -1; save(); el.tempo.value = st.tempo;
+      stop(); const keep = st.voice, want = SAMPLES[k].voice || keep; st = { ...sampleState(k), voice: keep }; sel = -1; save(); setVoice(want); el.tempo.value = st.tempo;
       for (const [id, key] of [['sgGender', 'gender'], ['sgTension', 'tension'], ['sgBreath', 'breath']]) { $(id).value = st[key]; $(id + 'V').textContent = (+st[key]).toFixed(2); }
       lastTotal = 0; layoutIfGrown(); paint(); el.roll.scrollLeft = 0; scrollToNote(sorted()[0]); setStatus(`「${SAMPLES[k].title}」を読み込みました`);
     });

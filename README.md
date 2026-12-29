@@ -43,9 +43,19 @@ audio/
 
 [@onjmin/koe](https://github.com/onjmin/koe)（WORLDボコーダ / OpenUtau worldline）でブラウザ上で注寝とととを歌わせるページ。
 
-- 声のデータ: `voice/tototo.koe`（注寝ととと 連続音 v1.11 を koe 形式に変換したもの。1017音素）
-  - 音源を更新したら、koe の [DEMO](https://onjmin.github.io/koe/demo) の「変換」で新しい zip から `.koe` を作り、同じ名前で置き換える
-- 歌わせる ver 1.2：歌詞はふつうに入力→「連続音にして歌う」で連続音化して再生
+- 声は「声」の欄で選べる。一覧は `index.html` の `VOICES`（最初のものが初期設定）
+  | ファイル | 中身 |
+  |---|---|
+  | `voice/tototo_ja_v120.koe` | 日本語 連続音 v1.20（wavはv1.12、原音設定は調整版 JA 1.2。1016音素） |
+  | `voice/tototo.koe` | 日本語 連続音 v1.11（1017音素） |
+  | `voice/tototo_en_v110.koe` | 英語 VCCV v1.10（wavはv1.00、原音設定は調整版 EN 1.1。3423音素） |
+  - 作り方: `python3 tools/pack_koe.py <wavのフォルダ> <oto.iniのフォルダ> <出力.koe>`（numpy・scipyが必要）。GitHubは1ファイル100MBまで
+- 歌わせる ver 1.3：声の選択、英語の歌唱に対応
+- 日本語：歌詞はふつうに入力→「連続音にして歌う」で連続音化して再生
+- 英語：音符に英単語を入れる。`+`＝次の音節、`ー`＝伸ばし、`[d A z E]`＝CZ式の発音記号、`b&`や`?be`＝音源の音を直接指定。ひらがなも可
+  - 発音辞書: `data/en-dict.txt`（CMU Pronouncing Dictionary を CZ式に変換。`tools/make_dict.mjs`）
+  - つなぎ方は OpenUtau の English VCCV Phonemizer（MIT）を参考にした `index.html` の `EN`
+- サンプル曲「Daisy Bell」（Harry Dacre、1892年）は、読み込むと声が英語に切り替わる
 - ライブラリ本体と worldline は jsDelivr の `@onjmin/koe@1.0.11` から読み込む
 - 作った曲は見た人のブラウザ（localStorage）に保存される
 - 読み込み：UST / USTX（OpenUtau、js-yaml を cdnjs から読み込み）/ MIDI（歌詞イベント FF05 対応）。保存：UST / USTX / MIDI / WAV
