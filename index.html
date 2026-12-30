@@ -333,6 +333,7 @@ const AUDIO = {
 
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
+  ['26/12/31','「歌わせる」で選べる声を、配布中のバージョンだけにしました（日本語ver1.21・ver1.20、英語ver1.11）'],
   ['26/12/31','注寝とととの各バージョンに試聴を付けました（日本語は「君の席」、英語は「Daisy Bell」）'],
   ['26/12/30','注寝とととの日本語ver1.21と英語ver1.11を公開しました。英語の試聴（Daisy Bell）も追加しました。'],
   ['26/12/30','「歌わせる」に、日本語ver1.21と英語ver1.11の声を追加しました'],
@@ -649,15 +650,14 @@ gallery:{title:'絵', html:()=>`
 const SING = (() => {
   // ---- 設定 ----
   const KOE_BASE = 'https://cdn.jsdelivr.net/npm/@onjmin/koe@1.0.11/dist/';
-  // 選べる声。上から順に並び、最初のものが初期設定。lang:'en' は CZ式 VCCV の英語音源
+  // 選べる声。上から順に並び、最初のものが初期設定。ダウンロードで配布中の版だけを載せる。lang:'en' は CZ式 VCCV の英語音源
   const VOICES = {
     ja121: { name: '日本語 連続音 v1.21', url: 'voice/tototo_ja_v121.koe', lang: 'ja' },
     ja120: { name: '日本語 連続音 v1.20', url: 'voice/tototo_ja_v120.koe', lang: 'ja' },
-    ja111: { name: '日本語 連続音 v1.11', url: 'voice/tototo.koe', lang: 'ja' },
     en111: { name: '英語 VCCV v1.11', url: 'voice/tototo_en_v111.koe', lang: 'en' },
-    en110: { name: '英語 VCCV v1.10', url: 'voice/tototo_en_v110.koe', lang: 'en' },
   };
   const DEFAULT_VOICE = 'ja121';
+  const OLD_VOICE = { ja111: 'ja121', en110: 'en111' };   // 一覧から外した声で保存された曲は、同じ言語の最新版で開く
   const DICT_URL = 'data/en-dict.txt';       // 英単語 → CZ式の発音（CMU発音辞書から作成）
   const STORE_KEY = 'sazyouutau-sing-v2';
   const TPQ = 480;                 // 4分音符あたりのtick（UST準拠）
@@ -916,7 +916,7 @@ const SING = (() => {
         // 前のサンプル曲（さくらさくら・きらきら星）が、手を加えずにそのまま保存されているだけなら、新しいサンプルに置き換える
         const n0 = s.notes[0] || {};
         if ((s.tempo === 72 && s.notes.length === 50 && n0.ly === 'さ') || (s.tempo === 104 && s.notes.length === 42 && n0.ly === 'お')) return sampleState(DEFAULT_SAMPLE);
-        return { ...sampleState(DEFAULT_SAMPLE), ...s, voice: VOICES[s.voice] ? s.voice : DEFAULT_VOICE, cv: s.cv !== false };
+        return { ...sampleState(DEFAULT_SAMPLE), ...s, voice: VOICES[s.voice] ? s.voice : OLD_VOICE[s.voice] || DEFAULT_VOICE, cv: s.cv !== false };
       }
     } catch {}
     return sampleState(DEFAULT_SAMPLE);

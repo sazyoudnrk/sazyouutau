@@ -46,14 +46,14 @@ audio/
 
 [@onjmin/koe](https://github.com/onjmin/koe)（WORLDボコーダ / OpenUtau worldline）でブラウザ上で注寝とととを歌わせるページ。
 
-- 声は「声」の欄で選べる。一覧は `index.html` の `VOICES`（最初のものが初期設定）
+- 声は「声」の欄で選べる。一覧は `index.html` の `VOICES`（最初のものが初期設定）。ダウンロードで配布中の版だけを載せる
   | ファイル | 中身 |
   |---|---|
   | `voice/tototo_ja_v121.koe` | 日本語 連続音 v1.21（v1.20から、母音の頭がずれていた17音の原音設定を直したもの。1016音素） |
   | `voice/tototo_ja_v120.koe` | 日本語 連続音 v1.20（wavはv1.12、原音設定は調整版 JA 1.2。息1は26/12/30に作り直したもの。1016音素） |
-  | `voice/tototo.koe` | 日本語 連続音 v1.11（1017音素） |
+  | `voice/tototo.koe` | 日本語 連続音 v1.11（1017音素。配布終了のため一覧から外した） |
   | `voice/tototo_en_v111.koe` | 英語 VCCV v1.11（v1.10から、s・shの子音の長さ、fa・fE・fOなどのfの音量と範囲を直したもの。3423音素） |
-  | `voice/tototo_en_v110.koe` | 英語 VCCV v1.10（wavはv1.00、原音設定は調整版 EN 1.1。3423音素） |
+  | `voice/tototo_en_v110.koe` | 英語 VCCV v1.10（wavはv1.00、原音設定は調整版 EN 1.1。3423音素。配布終了のため一覧から外した） |
   - 作り方: `python3 tools/pack_koe.py <wavのフォルダ> <oto.iniのフォルダ> <出力.koe>`（numpy・scipyが必要）。GitHubは1ファイル100MBまで
 - 歌わせる ver 1.3：声の選択、英語の歌唱に対応
 - 日本語：歌詞はふつうに入力→「連続音にして歌う」で連続音化して再生
