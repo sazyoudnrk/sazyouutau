@@ -318,6 +318,7 @@ const HERO = [
 
 // 試聴音声：audio/ に置いたファイル（無ければプレイヤーの見た目だけ出て、時間は「--:--」）
 const AUDIO = {
+  tototo_en_v111:'audio/tototo_en_v111.mp3',   // 英語 v1.11（Daisy Bell）
   tototo_v111:'audio/tototo_v111.mp3',
   tototo_v110:'audio/tototo_v110.mp3',
   tototo_v100:'audio/tototo_v100.mp3',
@@ -328,6 +329,7 @@ const AUDIO = {
 
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
+  ['26/12/30','注寝とととの日本語ver1.21と英語ver1.11を公開しました。英語の試聴（Daisy Bell）も追加しました。'],
   ['26/12/30','「歌わせる」に、日本語ver1.21と英語ver1.11の声を追加しました'],
   ['26/12/30','注寝とととの最新版（日本語ver1.20、英語ver1.10）を公開しました。日本語と英語を1つにまとめた音源もあります。'],
   ['26/12/29','「歌わせる」で、日本語ver1.20と英語ver1.10の声を選べるようにしました'],
@@ -528,7 +530,7 @@ tototo:{title:'注寝ととと', html:()=>`
         <p>歌ったのに発声がおかしい場合は、原音設定をして修正してください。</p>
       </div>
       <div class="box"><h3>説明</h3>
-        <p>最新　日本語 ver 1.20 / 英語 ver 1.10</p><p>音階はF4、日本語は連続音、英語はCZ式VCCVの音源です。<br>原音調整済ですが、不備があるかもしれません。</p>
+        <p>最新　日本語 ver 1.21 / 英語 ver 1.11</p><p>音階はF4、日本語は連続音、英語はCZ式VCCVの音源です。<br>原音調整済ですが、不備があるかもしれません。</p>
       </div>
       ${listen('tototo_v111')}
       <div class="btns"><a class="btn" href="#sing">ブラウザで歌わせる</a></div>
@@ -545,6 +547,10 @@ tototo:{title:'注寝ととと', html:()=>`
     <button type="button" role="tab" id="tab-dl-both" aria-controls="dl-both" aria-selected="false" tabindex="-1">統合</button>
   </div>
   <div class="dl" id="dl-ja" role="tabpanel" aria-labelledby="tab-dl-ja">
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','注寝ととと_日本語連続音v1.21','btn')}
+      <p>最新版です。日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。母音の頭がずれていた音の原音設定を直しました。</p>
+    </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語連続音v1.20','btn')}
       <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。</p>
@@ -565,6 +571,11 @@ tototo:{title:'注寝ととと', html:()=>`
     </div>
   </div>
   <div class="dl" id="dl-en" role="tabpanel" aria-labelledby="tab-dl-en" hidden>
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1WLfhrd409lqUE0QUlwFHONcoOGXs52vd/view?usp=sharing','注寝ととと_英語VCCVv1.11','btn')}
+      <p>最新版です。英語だけの音源です。（約188MB）<br>音階はF4、CZ式VCCVの音源です。s・shの子音の長さと、fの音量・範囲を直しました。<br>試聴曲：Daisy Bell（作詞・作曲　Harry Dacre）</p>
+      ${listen('tototo_en_v111')}
+    </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
       <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>

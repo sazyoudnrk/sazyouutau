@@ -31,6 +31,7 @@ img/
   gallery/
     g01.png 〜 g21.png / .jpg   絵ページ（現在の並び順。拡張子は元と同じ）
 audio/
+  tototo_en_v111.mp3  注寝ととと 英語v1.11 試聴（Daisy Bell。OpenUtauで書き出し）
   tototo_v111.mp3   注寝ととと 試聴（UTAU・詳細ページ）
   tototo_v110.mp3   v1.10 試聴
   tototo_v100.mp3   v1.00 試聴
