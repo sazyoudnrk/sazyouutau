@@ -145,6 +145,17 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .char>img{justify-self:center;max-height:540px;width:auto}
 .char>div{min-width:0;display:flex;flex-direction:column;gap:24px}
 @media (max-width:640px){.char{grid-template-columns:1fr}.char>img{max-height:440px}}
+.char>.stand{align-items:center;gap:14px}
+.stand img{width:100%;height:540px;object-fit:contain}
+.stand img[hidden]{display:none}
+@media (max-width:640px){.stand img{height:440px}}
+.stand-sw{display:flex}
+.stand-sw button{min-width:72px;min-height:44px;border:0;background:var(--btn);color:#4a4a4a;font:inherit;font-size:18px;cursor:pointer}
+.stand-sw button:first-child{border-radius:999px 0 0 999px}
+.stand-sw button:last-child{border-radius:0 999px 999px 0}
+.stand-sw button:hover{background:var(--btn-hover)}
+.stand-sw button[aria-pressed="true"]{background:#4d7386;color:#f6e7a4}
+.stand-sw button:focus-visible{outline:3px solid #a5883f;outline-offset:2px}
 .box h3{font-size:22px;color:var(--ink);font-weight:400;margin-bottom:4px}
 .prof{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 1em}
 .prof dt::after{content:"："}
@@ -304,6 +315,7 @@ const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 const W = id => `https://static.wixstatic.com/media/87b28a_${id}`;
 const IMG = {
   tototo:     {src:'img/tototo.png',      fb:W('aed14a8bbfa34bf49c4f880f2f25e836~mv2.png')},
+  tototoEn:   {src:'img/tototo_en.webp'},   // 英語版の立ち絵
   tototoIcon: {src:'img/tototo_icon.png', fb:W('a80b512c13f242d6826fdee97af0a04d~mv2.png/v1/crop/x_776,y_50,w_1025,h_1025/fill/w_640,h_752,al_c,q_90/i.png')},
   toto:       {src:'img/toto.png',        fb:W('b6fc053afc934557b59df26a6b2fa83b~mv2.png')},
   totoIcon:   {src:'img/toto_icon.png',   fb:W('72c7fcff13bf4a6c8e2e188ca1d6ca0d~mv2.png/v1/crop/x_622,y_55,w_1108,h_1108/fill/w_640,h_752,al_c,q_90/i.png')},
@@ -333,6 +345,7 @@ const AUDIO = {
 
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
+  ['26/12/31','注寝とととのページに英語版の立ち絵を追加しました（JA / EN ボタンで切り替え）'],
   ['26/12/31','「歌わせる」で選べる声を、配布中のバージョンだけにしました（日本語ver1.21・ver1.20、英語ver1.11）'],
   ['26/12/31','注寝とととの各バージョンに試聴を付けました（日本語は「君の席」、英語は「Daisy Bell」）'],
   ['26/12/30','注寝とととの日本語ver1.21と英語ver1.11を公開しました。英語の試聴（Daisy Bell）も追加しました。'],
@@ -528,7 +541,11 @@ terms:{title:'利用規約', html:()=>`
 tototo:{title:'注寝ととと', html:()=>`
   <h1 class="ttl">注寝ととと</h1>
   <div class="char">
-    <img ${pic(IMG.tototo)} alt="注寝ととと 立ち絵">
+    <div class="stand">
+      <div class="stand-sw" role="group" aria-label="立ち絵の切り替え"><button type="button" data-stand="ja" aria-pressed="true" aria-label="日本語版の立ち絵">JA</button><button type="button" data-stand="en" aria-pressed="false" aria-label="英語版の立ち絵">EN</button></div>
+      <img ${pic(IMG.tototo)} data-for="ja" alt="注寝ととと 立ち絵">
+      <img ${pic(IMG.tototoEn)} data-for="en" alt="注寝ととと 英語版の立ち絵" hidden>
+    </div>
     <div>
       <div class="box"><h3>使い方</h3>
         <p>utau.exeのファイルのある階層のvoiceに<br>解凍した注寝とととを置いてください</p>
@@ -1747,6 +1764,14 @@ document.addEventListener('error',e=>{
   const t=e.target; if(t.tagName!=='IMG'||!t.dataset.fb) return;
   const fb=t.dataset.fb; t.removeAttribute('data-fb'); t.src=fb;
 },true);
+
+// 立ち絵の JA / EN 切り替え（注寝ととと）
+main.addEventListener('click',e=>{
+  const t=e.target.closest('[data-stand]'); if(!t) return;
+  const box=t.closest('.stand'), v=t.dataset.stand;
+  box.querySelectorAll('[data-stand]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));
+  box.querySelectorAll('img[data-for]').forEach(i=>{i.hidden=i.dataset.for!==v});
+});
 
 // Downloadのタブ切り替え（注寝ととと）
 const pickTab=t=>t.closest('[role=tablist]').querySelectorAll('[role=tab]').forEach(b=>{

@@ -22,6 +22,7 @@ UTAU・MYCOE配布サイト（旧 nanashie.wixsite.com/sazyouutau）
 ```
 img/
   tototo.png        注寝ととと 立ち絵（ホーム・詳細）
+  tototo_en.webp    注寝ととと 英語版の立ち絵（詳細ページのENボタン）
   top/              トップのスライド画像（index.html の HERO に並べた順に表示）
     top2.webp       手を差し出すととと
     top3.webp       夕焼けの海辺
