@@ -322,6 +322,7 @@ const AUDIO = {
 
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
+  ['26/12/30','「歌わせる」に、日本語ver1.21と英語ver1.11の声を追加しました'],
   ['26/12/30','注寝とととの最新版（日本語ver1.20、英語ver1.10）を公開しました。日本語と英語を1つにまとめた音源もあります。'],
   ['26/12/29','「歌わせる」で、日本語ver1.20と英語ver1.10の声を選べるようにしました'],
   ['26/7/15','サイトの更新　絵を追加しました'],
@@ -625,11 +626,13 @@ const SING = (() => {
   const KOE_BASE = 'https://cdn.jsdelivr.net/npm/@onjmin/koe@1.0.11/dist/';
   // 選べる声。上から順に並び、最初のものが初期設定。lang:'en' は CZ式 VCCV の英語音源
   const VOICES = {
+    ja121: { name: '日本語 連続音 v1.21', url: 'voice/tototo_ja_v121.koe', lang: 'ja' },
     ja120: { name: '日本語 連続音 v1.20', url: 'voice/tototo_ja_v120.koe', lang: 'ja' },
     ja111: { name: '日本語 連続音 v1.11', url: 'voice/tototo.koe', lang: 'ja' },
+    en111: { name: '英語 VCCV v1.11', url: 'voice/tototo_en_v111.koe', lang: 'en' },
     en110: { name: '英語 VCCV v1.10', url: 'voice/tototo_en_v110.koe', lang: 'en' },
   };
-  const DEFAULT_VOICE = 'ja120';
+  const DEFAULT_VOICE = 'ja121';
   const DICT_URL = 'data/en-dict.txt';       // 英単語 → CZ式の発音（CMU発音辞書から作成）
   const STORE_KEY = 'sazyouutau-sing-v2';
   const TPQ = 480;                 // 4分音符あたりのtick（UST準拠）
@@ -866,7 +869,7 @@ const SING = (() => {
   };
   const SAMPLES = {
     kimi: { title: '君の席（砂上電力）', ...ustSong(170, KIMI) },
-    daisy: { title: 'Daisy Bell（英語）', voice: 'en110', ...ustSong(190, DAISY) },
+    daisy: { title: 'Daisy Bell（英語）', voice: 'en111', ...ustSong(190, DAISY) },
   };
   const DEFAULT_SAMPLE = 'kimi';
   const SING_VER = '1.3';
