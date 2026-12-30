@@ -46,7 +46,7 @@ audio/
 - 声は「声」の欄で選べる。一覧は `index.html` の `VOICES`（最初のものが初期設定）
   | ファイル | 中身 |
   |---|---|
-  | `voice/tototo_ja_v120.koe` | 日本語 連続音 v1.20（wavはv1.12、原音設定は調整版 JA 1.2。1016音素） |
+  | `voice/tototo_ja_v120.koe` | 日本語 連続音 v1.20（wavはv1.12、原音設定は調整版 JA 1.2。息1は26/12/30に作り直したもの。1016音素） |
   | `voice/tototo.koe` | 日本語 連続音 v1.11（1017音素） |
   | `voice/tototo_en_v110.koe` | 英語 VCCV v1.10（wavはv1.00、原音設定は調整版 EN 1.1。3423音素） |
   - 作り方: `python3 tools/pack_koe.py <wavのフォルダ> <oto.iniのフォルダ> <出力.koe>`（numpy・scipyが必要）。GitHubは1ファイル100MBまで
