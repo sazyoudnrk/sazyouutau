@@ -319,9 +319,13 @@ const HERO = [
 // 試聴音声：audio/ に置いたファイル（無ければプレイヤーの見た目だけ出て、時間は「--:--」）
 const AUDIO = {
   tototo_en_v111:'audio/tototo_en_v111.mp3',   // 英語 v1.11（Daisy Bell）
-  tototo_v111:'audio/tototo_v111.mp3',
-  tototo_v110:'audio/tototo_v110.mp3',
-  tototo_v100:'audio/tototo_v100.mp3',
+  tototo_en_v110:'audio/tototo_en_v110.mp3',   // 英語 v1.10（Daisy Bell）
+  // 日本語（君の席）。v1.11は録音・原音設定がv1.10と同じなので、同じ音声を使う
+  tototo_ja_v121:'audio/tototo_ja_v121.mp3',
+  tototo_ja_v120:'audio/tototo_ja_v120.mp3',
+  tototo_ja_v111:'audio/tototo_ja_v110.mp3',
+  tototo_ja_v110:'audio/tototo_ja_v110.mp3',
+  tototo_ja_v100:'audio/tototo_ja_v100.mp3',
   toto_1:'audio/toto_1.mp3',
   toto_2:'audio/toto_2.mp3',
   toto_3:'audio/toto_3.mp3',
@@ -329,6 +333,7 @@ const AUDIO = {
 
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
+  ['26/12/31','注寝とととの各バージョンに試聴を付けました（日本語は「君の席」、英語は「Daisy Bell」）'],
   ['26/12/30','注寝とととの日本語ver1.21と英語ver1.11を公開しました。英語の試聴（Daisy Bell）も追加しました。'],
   ['26/12/30','「歌わせる」に、日本語ver1.21と英語ver1.11の声を追加しました'],
   ['26/12/30','注寝とととの最新版（日本語ver1.20、英語ver1.10）を公開しました。日本語と英語を1つにまとめた音源もあります。'],
@@ -442,7 +447,7 @@ utau:{title:'UTAU', html:()=>`
     <p>試聴音源はきらきらぼしで${ext('https://bowlroll.net/file/63432','こちら')}のUSTを借りています。</p>
   </div>
   <p class="hint">画像をクリックで詳細へ</p>
-  ${vcard('tototo', IMG.tototoIcon, '注寝ととと', '最初で最後かもしれない音源です。', 'tototo_v111')}
+  ${vcard('tototo', IMG.tototoIcon, '注寝ととと', '最初で最後かもしれない音源です。', 'tototo_ja_v121')}
   <div class="btns"><a class="btn" href="#sing">ブラウザで歌わせる</a></div>`},
 
 mycoe:{title:'MYCOE', html:()=>`
@@ -532,7 +537,7 @@ tototo:{title:'注寝ととと', html:()=>`
       <div class="box"><h3>説明</h3>
         <p>最新　日本語 ver 1.21 / 英語 ver 1.11</p><p>音階はF4、日本語は連続音、英語はCZ式VCCVの音源です。<br>原音調整済ですが、不備があるかもしれません。</p>
       </div>
-      ${listen('tototo_v111')}
+      ${listen('tototo_ja_v121')}
       <div class="btns"><a class="btn" href="#sing">ブラウザで歌わせる</a></div>
       <div class="box">${prof([['名前','注寝ととと'],['読み方','そそぐねととと'],null,
         ['性格','おだやか'],['身長','160cm'],['年齢','17歳'],['誕生日(作成日)','21/3/10'],['体重','不明(250MB前後)'],null,
@@ -548,26 +553,29 @@ tototo:{title:'注寝ととと', html:()=>`
   </div>
   <div class="dl" id="dl-ja" role="tabpanel" aria-labelledby="tab-dl-ja">
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','注寝ととと_日本語VCC 連続音 v1.21','btn')}
-      <p>最新版です。日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。母音の頭がずれていた音の原音設定を直しました。</p>
+      ${ext('https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.21','btn')}
+      <p>最新版です。日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。母音の頭がずれていた音の原音設定を直しました。<br>試聴曲：君の席（砂上電力）</p>
+      ${listen('tototo_ja_v121')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語VCC 連続音 v1.20','btn')}
-      <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。</p>
+      ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.20','btn')}
+      <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。<br>試聴曲：君の席（砂上電力）</p>
+      ${listen('tototo_ja_v120')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1T_n_ZN4nhzjnDD2yRwe6MuthU1UcneYo/view?usp=sharing','注寝ととと_日本語VCC 連続音 v1.11','btn')}
-      <p>音階はF4、連続音の音源です。<br>いくつかの歌を歌わせて原音設定をしたので、発声しない音が減っています<br>まだ「ち」とか「し」とか　かなり怪しい</p>
+      ${ext('https://drive.google.com/file/d/1T_n_ZN4nhzjnDD2yRwe6MuthU1UcneYo/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.11','btn')}
+      <p>音階はF4、連続音の音源です。<br>いくつかの歌を歌わせて原音設定をしたので、発声しない音が減っています<br>まだ「ち」とか「し」とか　かなり怪しい<br>試聴曲：君の席（砂上電力）</p>
+      ${listen('tototo_ja_v111')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1ZuM6YRQl8YbAfkIJuxh_CsWm7KAtk1uq/view?usp=share_link','注寝ととと_日本語VCC 連続音 v1.10','btn')}
-      <p>音階はF4、連続音の音源です。<br>録音し直したためプツプツノイズが入っていないです。</p>
-      ${listen('tototo_v110')}
+      ${ext('https://drive.google.com/file/d/1ZuM6YRQl8YbAfkIJuxh_CsWm7KAtk1uq/view?usp=share_link','注寝ととと_日本語VCV 連続音 v1.10','btn')}
+      <p>音階はF4、連続音の音源です。<br>録音し直したためプツプツノイズが入っていないです。<br>試聴曲：君の席（砂上電力）</p>
+      ${listen('tototo_ja_v110')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1OEQMi6lmbF82TmApNBVBi5ROvvnMjMl9/view?usp=sharing','注寝ととと_日本語VCC 連続音 v1.00','btn')}
-      <p>音階はF4、連続音の音源です。<br>録音環境がひどくてぷつぷつとしたノイズが混じっています。<br>原音調整済ですが、初めてやったので不備があるかもしれません。</p>
-      ${listen('tototo_v100')}
+      ${ext('https://drive.google.com/file/d/1OEQMi6lmbF82TmApNBVBi5ROvvnMjMl9/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.00','btn')}
+      <p>音階はF4、連続音の音源です。<br>録音環境がひどくてぷつぷつとしたノイズが混じっています。<br>原音調整済ですが、初めてやったので不備があるかもしれません。<br>試聴曲：君の席（砂上電力）</p>
+      ${listen('tototo_ja_v100')}
     </div>
   </div>
   <div class="dl" id="dl-en" role="tabpanel" aria-labelledby="tab-dl-en" hidden>
@@ -578,7 +586,8 @@ tototo:{title:'注寝ととと', html:()=>`
     </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
-      <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>
+      <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。<br>試聴曲：Daisy Bell（作詞・作曲　Harry Dacre）</p>
+      ${listen('tototo_en_v110')}
     </div>
   </div>
   <div class="dl" id="dl-both" role="tabpanel" aria-labelledby="tab-dl-both" hidden>
