@@ -10,7 +10,6 @@ UTAU・MYCOE配布サイト（旧 nanashie.wixsite.com/sazyouutau）
 
 | データ | 中身 | 追加する場所 |
 |---|---|---|
-| `TOTOTO_LATEST` | 注寝ととと最新版の配布リンク | `url` に共有リンクを入れると、更新履歴・説明・Downloadが最新版に切り替わる（空ならv1.11のまま） |
 | `HISTORY` | 更新履歴 | 先頭（新しいものが上） |
 | `WORKS` | 作品ページの動画 | 末尾（下に行くほど新しい）。`url` にYouTube / X / SoundCloudのURLを入れると埋め込みになる |
 | `FAN_COVERS` | 作っていただいたカバー | `{title:'…', url:'…'}` を追加 |

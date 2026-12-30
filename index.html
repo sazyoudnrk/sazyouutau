@@ -320,13 +320,9 @@ const AUDIO = {
   toto_3:'audio/toto_3.mp3',
 };
 
-// 注寝ととと 最新版（日本語連続音v1.20＋英語VCCVv1.10）の配布リンク
-// url に共有リンクを入れると、更新履歴・使い方・説明・Downloadがまとめて最新版の内容に切り替わる。空のあいだはv1.11の表示のまま
-const TOTOTO_LATEST = {url:'', date:'26/12/30'};
-
 // 更新履歴：新しいものを上に追加
 const HISTORY = [
-  ...(TOTOTO_LATEST.url ? [[TOTOTO_LATEST.date,'注寝とととの最新版（日本語ver1.20＋英語ver1.10）を公開しました。日本語と英語を1つにまとめて、原音設定を調整しました。']] : []),
+  ['26/12/30','注寝とととの最新版（日本語ver1.20、英語ver1.10）を公開しました。日本語と英語を1つにまとめた音源もあります。'],
   ['26/12/29','「歌わせる」で、日本語ver1.20と英語ver1.10の声を選べるようにしました'],
   ['26/7/15','サイトの更新　絵を追加しました'],
   ['24/4/11','注寝とととver1.11を公開しました。原音設定が少し改善されています（たぶん）'],
@@ -521,30 +517,34 @@ tototo:{title:'注寝ととと', html:()=>`
     <div>
       <div class="box"><h3>使い方</h3>
         <p>utau.exeのファイルのある階層のvoiceに<br>解凍した注寝とととを置いてください</p>
-        ${TOTOTO_LATEST.url
-          ? '<p>日本語は連続音、英語はCZ式のVCCVです。単独音では歌いません。<br>（日本語は、単独音の歌詞を連続音に変換するプラグインがあると便利です。）</p>'
-          : '<p>とととは連続音のみなので単独音では歌いません。<br>（単独音の歌詞を連続音に変換するプラグインがあると便利です。）</p>'}
+        <p>日本語は連続音、英語はCZ式のVCCVです。単独音では歌いません。<br>（日本語は、単独音の歌詞を連続音に変換するプラグインがあると便利です。）</p>
         <p>歌ったのに発声がおかしい場合は、原音設定をして修正してください。</p>
       </div>
       <div class="box"><h3>説明</h3>
-        ${TOTOTO_LATEST.url
-          ? '<p>最新　日本語 ver 1.20 / 英語 ver 1.10</p><p>音階はF4、日本語（連続音）と英語（CZ式VCCV）を1つにまとめた音源です。<br>原音調整済ですが、不備があるかもしれません。</p>'
-          : '<p>最新　ver 1.11</p><p>音階はF4、連続音の音源です。<br>原音調整済ですが、不備があるかもしれません。</p>'}
+        <p>最新　日本語 ver 1.20 / 英語 ver 1.10</p><p>音階はF4、日本語は連続音、英語はCZ式VCCVの音源です。<br>原音調整済ですが、不備があるかもしれません。</p>
       </div>
       ${listen('tototo_v111')}
       <div class="btns"><a class="btn" href="#sing">ブラウザで歌わせる</a></div>
       <div class="box">${prof([['名前','注寝ととと'],['読み方','そそぐねととと'],null,
-        ['性格','おだやか'],['身長','160cm'],['年齢','17歳'],['誕生日(作成日)','21/3/10'],['体重','不明(90MB前後)'],null,
+        ['性格','おだやか'],['身長','160cm'],['年齢','17歳'],['誕生日(作成日)','21/3/10'],['体重','不明(250MB前後)'],null,
         ['好き','お茶を淹れること、楽しげなもの'],['苦手','変化']])}</div>
       <p>毎日楽しそうに過ごしている女の子。<br>体重は測らせてくれない。<br>とと　とは家族のようなもの。<br>誰かに心をもらったらしい。</p>
     </div>
   </div>
   <h2 class="ttl">Download</h2>
   <div class="dl">
-    ${TOTOTO_LATEST.url ? `<div class="dl-item">
-      ${ext(TOTOTO_LATEST.url,'注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
-      <p>音階はF4、日本語（連続音）と英語（CZ式VCCV）を1つにまとめた音源です。<br>日本語・英語とも原音設定を調整しました。</p>
-    </div>` : ''}
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing','注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
+      <p>日本語と英語を1つにまとめた音源です。（約253MB）<br>音階はF4、日本語は連続音、英語はCZ式VCCVです。</p>
+    </div>
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語連続音v1.20','btn')}
+      <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。</p>
+    </div>
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
+      <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>
+    </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1T_n_ZN4nhzjnDD2yRwe6MuthU1UcneYo/view?usp=sharing','注寝ととと_連続音v1.11','btn')}
       <p>音階はF4、連続音の音源です。<br>いくつかの歌を歌わせて原音設定をしたので、発声しない音が減っています<br>まだ「ち」とか「し」とか　かなり怪しい</p>
