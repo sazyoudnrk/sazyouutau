@@ -150,7 +150,12 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .prof dt::after{content:"："}
 .prof dd{margin:0}
 .prof .gap{grid-column:1/-1;height:.8em}
-.dl-ttl{font-size:26px;font-weight:400;color:var(--text);margin:8px 0 -4px}
+.dl-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:-26px}
+.dl-tabs button{min-height:52px;padding:6px;border:0;border-radius:10px 10px 0 0;background:var(--btn);color:#4a4a4a;font:inherit;font-size:19px;cursor:pointer}
+.dl-tabs button:hover{background:var(--btn-hover)}
+.dl-tabs button[aria-selected="true"]{background:#4d7386;color:#f6e7a4}
+.dl-tabs button:focus-visible{outline:3px solid #a5883f;outline-offset:2px}
+.dl[hidden]{display:none}
 .dl{display:flex;flex-direction:column;gap:20px}
 /* Downloadは元サイトどおり：青緑の箱に金色の丸ボタン、薄黄色の文字 */
 .dl-item{display:flex;flex-direction:column;gap:12px;background:#4d7386;color:#f6e7a4;padding:16px 16px 26px}
@@ -534,8 +539,12 @@ tototo:{title:'注寝ととと', html:()=>`
     </div>
   </div>
   <h2 class="ttl">Download</h2>
-  <h3 class="dl-ttl" id="dl-ja">日本語</h3>
-  <div class="dl">
+  <div class="dl-tabs" role="tablist" aria-label="音源の種類">
+    <button type="button" role="tab" id="tab-dl-ja" aria-controls="dl-ja" aria-selected="true">日本語</button>
+    <button type="button" role="tab" id="tab-dl-en" aria-controls="dl-en" aria-selected="false" tabindex="-1">英語</button>
+    <button type="button" role="tab" id="tab-dl-both" aria-controls="dl-both" aria-selected="false" tabindex="-1">統合</button>
+  </div>
+  <div class="dl" id="dl-ja" role="tabpanel" aria-labelledby="tab-dl-ja">
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語連続音v1.20','btn')}
       <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。</p>
@@ -555,15 +564,13 @@ tototo:{title:'注寝ととと', html:()=>`
       ${listen('tototo_v100')}
     </div>
   </div>
-  <h3 class="dl-ttl" id="dl-en">英語</h3>
-  <div class="dl">
+  <div class="dl" id="dl-en" role="tabpanel" aria-labelledby="tab-dl-en" hidden>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
       <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>
     </div>
   </div>
-  <h3 class="dl-ttl" id="dl-both">統合（日本語＋英語）</h3>
-  <div class="dl">
+  <div class="dl" id="dl-both" role="tabpanel" aria-labelledby="tab-dl-both" hidden>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing','注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
       <p>日本語と英語を1つにまとめた音源です。（約253MB）<br>音階はF4、日本語は連続音、英語はCZ式VCCVです。</p>
@@ -1730,6 +1737,19 @@ document.addEventListener('error',e=>{
   const t=e.target; if(t.tagName!=='IMG'||!t.dataset.fb) return;
   const fb=t.dataset.fb; t.removeAttribute('data-fb'); t.src=fb;
 },true);
+
+// Downloadのタブ切り替え（注寝ととと）
+const pickTab=t=>t.closest('[role=tablist]').querySelectorAll('[role=tab]').forEach(b=>{
+  const on=b===t, box=document.getElementById(b.getAttribute('aria-controls'));
+  b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; box.hidden=!on;
+  if(!on) box.querySelectorAll('audio').forEach(a=>a.pause());
+});
+main.addEventListener('click',e=>{const t=e.target.closest('.dl-tabs [role=tab]');if(t)pickTab(t)});
+main.addEventListener('keydown',e=>{
+  const t=e.target.closest('.dl-tabs [role=tab]'), d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!t||!d) return;
+  const all=[...t.parentElement.children], n=all[(all.indexOf(t)+d+all.length)%all.length];
+  e.preventDefault(); pickTab(n); n.focus();
+});
 
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg');
 const closeLb=()=>{lb.hidden=true;lbImg.src=''};
