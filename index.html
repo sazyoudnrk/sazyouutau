@@ -150,6 +150,7 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .prof dt::after{content:"："}
 .prof dd{margin:0}
 .prof .gap{grid-column:1/-1;height:.8em}
+.dl-ttl{font-size:26px;font-weight:400;color:var(--text);margin:8px 0 -4px}
 .dl{display:flex;flex-direction:column;gap:20px}
 /* Downloadは元サイトどおり：青緑の箱に金色の丸ボタン、薄黄色の文字 */
 .dl-item{display:flex;flex-direction:column;gap:12px;background:#4d7386;color:#f6e7a4;padding:16px 16px 26px}
@@ -533,18 +534,11 @@ tototo:{title:'注寝ととと', html:()=>`
     </div>
   </div>
   <h2 class="ttl">Download</h2>
+  <h3 class="dl-ttl" id="dl-ja">日本語</h3>
   <div class="dl">
-    <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing','注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
-      <p>日本語と英語を1つにまとめた音源です。（約253MB）<br>音階はF4、日本語は連続音、英語はCZ式VCCVです。</p>
-    </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語連続音v1.20','btn')}
       <p>日本語だけの音源です。（約76MB）<br>音階はF4、連続音の音源です。原音設定を調整しました。</p>
-    </div>
-    <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
-      <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>
     </div>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1T_n_ZN4nhzjnDD2yRwe6MuthU1UcneYo/view?usp=sharing','注寝ととと_連続音v1.11','btn')}
@@ -559,6 +553,20 @@ tototo:{title:'注寝ととと', html:()=>`
       ${ext('https://drive.google.com/file/d/1OEQMi6lmbF82TmApNBVBi5ROvvnMjMl9/view?usp=sharing','注寝ととと_連続音v1.00','btn')}
       <p>音階はF4、連続音の音源です。<br>録音環境がひどくてぷつぷつとしたノイズが混じっています。<br>原音調整済ですが、初めてやったので不備があるかもしれません。</p>
       ${listen('tototo_v100')}
+    </div>
+  </div>
+  <h3 class="dl-ttl" id="dl-en">英語</h3>
+  <div class="dl">
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1rJDiEROF2umqFXWTQqMd4geXlQRBYpEH/view?usp=sharing','注寝ととと_英語VCCVv1.10','btn')}
+      <p>英語だけの音源です。（約187MB）<br>音階はF4、CZ式VCCVの音源です。原音設定を調整しました。</p>
+    </div>
+  </div>
+  <h3 class="dl-ttl" id="dl-both">統合（日本語＋英語）</h3>
+  <div class="dl">
+    <div class="dl-item">
+      ${ext('https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing','注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
+      <p>日本語と英語を1つにまとめた音源です。（約253MB）<br>音階はF4、日本語は連続音、英語はCZ式VCCVです。</p>
     </div>
   </div>
   ${back('utau')}`},
