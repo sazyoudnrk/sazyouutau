@@ -199,6 +199,8 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .xpost{max-width:550px;width:100%;margin:0 auto}
 .xpost .twitter-tweet{margin:0 auto!important}
 .cap{font-size:clamp(16px,4.4vw,19px)}
+/* 使っていただいた作品の欄：画面の端まで白い背景にして、自分の作品と分ける */
+.fan{display:flex;flex-direction:column;gap:26px;margin:30px 0 -80px;padding-block:44px 60px;background:var(--white);box-shadow:0 0 0 100vmax var(--white);clip-path:inset(0 -100vmax)}
 .fan-head h2{font-size:clamp(17px,5.1vw,24px);letter-spacing:0;font-weight:700;color:var(--ink)}
 .fan-head p{font-size:15px;margin:4px 0 0}
 .works .cap,.fan-links,.works-lead{font-size:15px}
@@ -680,10 +682,12 @@ works:{title:'作品', html:()=>`
   </div>
   <div class="works" id="w-orig" data-works="orig" role="tabpanel" aria-labelledby="tab-w-orig">${worksHtml('orig')}</div>
   <div class="works" id="w-cover" data-works="cover" role="tabpanel" aria-labelledby="tab-w-cover" hidden></div>
+  <section class="fan">
   <div class="fan-head"><h2>とととを使っていただいたカバー、曲</h2>
   <p>ひっそりと置いてます。問題があれば消します。</p></div>
   <div class="works">${FAN_COVERS.filter(hasPlayer).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
-  <ul class="fan-links">${FAN_COVERS.filter(c=>!hasPlayer(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
+  <ul class="fan-links">${FAN_COVERS.filter(c=>!hasPlayer(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>
+  </section>`},
 
 sing:{title:'歌わせる', html:()=>SING.html(), mount:()=>SING.mount(), unmount:()=>SING.unmount()},
 
