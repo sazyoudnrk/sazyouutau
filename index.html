@@ -376,15 +376,15 @@ const WORKS = [
   {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo', cap:'音源公開動画'},
   {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08', cap:'歌うかどうかテストしたときの動画'},
 ];
-// 作っていただいたカバー：{title, url}。YouTubeはプレイヤー、それ以外はリンクで表示。どちらも新しいものを上に
-const isYT = c => /youtu\.be\/|youtube\.com\//.test(c.url);
+// 作っていただいたカバー：{title, url}。YouTubeとニコニコはプレイヤー、それ以外はリンクで表示。どちらも新しいものを上に
+const hasPlayer = c => /youtu\.be\/|youtube\.com\/|nicovideo\.jp\/watch\//.test(c.url);
 const FAN_COVERS = [
   {title:'内緒のサンタさん/加熱太郎 さん', url:'https://youtu.be/kSGe-aZdwac'},
   {title:'RTRT/注寝ととと【UTAUカバー】', url:'https://youtu.be/yH38VlMAUTo'},
+  {title:'ピアノロールを見て。（オリジナル曲）/加熱太郎 さん', url:'https://www.nicovideo.jp/watch/sm45323503'},
   {title:'異星にいこうね(Take you to an alien)/注寝ととと【UTAUカバー】', url:'https://youtu.be/yHWRJGUn17o'},
   {title:'NIKOTTE/加熱太郎 さん', url:'https://www.youtube.com/watch?v=JRSJMvwIWXA'},
   {title:'ゆめみるうろこ/加熱太郎 さん', url:'https://www.youtube.com/watch?v=_VYfz7eHaVE'},
-  {title:'ピアノロールを見て。（オリジナル曲）/加熱太郎 さん', url:'https://www.nicovideo.jp/watch/sm45323503'},
   {title:'Crazy ∞ nighT/しべる さん', url:'https://utaloader.net/music/20240223142520305799'},
   {title:'Bad ∞ End ∞ Night/しべる さん', url:'https://utaloader.net/music/20240223142059218058'},
   {title:'EveR ∞ LastinG ∞ NighT/しべる さん', url:'https://utaloader.net/music/20240212162447519875'},
@@ -436,6 +436,8 @@ function embed(w){
     return `<div class="xpost"><blockquote class="twitter-tweet" data-media-max-width="560"><a href="${u.replace('x.com','twitter.com')}">${w.title}</a></blockquote></div>`;
   if (/soundcloud\.com\//.test(u))
     return `<div class="embed sc"><iframe src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23ff5500&visual=false" title="${w.title}" loading="lazy" allow="autoplay"></iframe></div>`;
+  if ((m = u.match(/nicovideo\.jp\/watch\/(\w+)/)))
+    return `<div class="embed"><iframe src="https://embed.nicovideo.jp/watch/${m[1]}" title="${w.title}" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
   return `<div class="embed placeholder">${w.title}<br>（URL未設定）</div>`;
 }
 let xLoaded = false;
@@ -663,8 +665,8 @@ works:{title:'作品', html:()=>`
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
   <div class="fan-head"><h2>とととを使っていただいたカバー、曲</h2>
   <p>ひっそりと置いてます。問題があれば消します。</p></div>
-  <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
-  <ul class="fan-links">${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
+  <div class="works">${FAN_COVERS.filter(hasPlayer).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
+  <ul class="fan-links">${FAN_COVERS.filter(c=>!hasPlayer(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
 
 sing:{title:'歌わせる', html:()=>SING.html(), mount:()=>SING.mount(), unmount:()=>SING.unmount()},
 
