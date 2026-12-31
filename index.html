@@ -372,17 +372,17 @@ const WORKS = [
   {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo', cap:'音源公開動画'},
   {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08', cap:'歌うかどうかテストしたときの動画'},
 ];
-// 作っていただいたカバー：{title, url}。YouTubeはプレイヤー、それ以外はリンクで表示
+// 作っていただいたカバー：{title, url}。YouTubeはプレイヤー、それ以外はリンクで表示。どちらも新しいものを上に
 const isYT = c => /youtu\.be\/|youtube\.com\//.test(c.url);
 const FAN_COVERS = [
+  {title:'内緒のサンタさん/加熱太郎 さん', url:'https://youtu.be/kSGe-aZdwac'},
   {title:'RTRT/注寝ととと【UTAUカバー】', url:'https://youtu.be/yH38VlMAUTo'},
   {title:'異星にいこうね(Take you to an alien)/注寝ととと【UTAUカバー】', url:'https://youtu.be/yHWRJGUn17o'},
-  {title:'NIKOTTE/加熱太郎 さん', url:'https://www.nicovideo.jp/watch/sm43683656'},
   {title:'ゆめみるうろこ/加熱太郎 さん', url:'https://www.youtube.com/watch?v=_VYfz7eHaVE'},
-  {title:'EveR ∞ LastinG ∞ NighT/しべる さん', url:'https://utaloader.net/music/20240212162447519875'},
-  {title:'Bad ∞ End ∞ Night/しべる さん', url:'https://utaloader.net/music/20240223142059218058'},
+  {title:'NIKOTTE/加熱太郎 さん', url:'https://www.nicovideo.jp/watch/sm43683656'},
   {title:'Crazy ∞ nighT/しべる さん', url:'https://utaloader.net/music/20240223142520305799'},
-  {title:'内緒のサンタさん/加熱太郎 さん', url:'https://youtu.be/kSGe-aZdwac'},
+  {title:'Bad ∞ End ∞ Night/しべる さん', url:'https://utaloader.net/music/20240223142059218058'},
+  {title:'EveR ∞ LastinG ∞ NighT/しべる さん', url:'https://utaloader.net/music/20240212162447519875'},
 ];
 
 // 絵：新しく追加した絵は配列の先頭に入れる（上に表示される）
@@ -655,7 +655,6 @@ toto:{title:'注与とと', html:()=>`
   ${back('mycoe')}`},
 
 works:{title:'作品', html:()=>`
-  <p class="cap">上に行くほど新しいと思う　多分</p>
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
   <p class="cap">作っていただいたカバーのリンクをひっそりと置くところ<br>（怒られたら消します）</p>
   <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
