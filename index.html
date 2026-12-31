@@ -199,6 +199,8 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .cap{font-size:clamp(16px,4.4vw,19px)}
 .fan-head h2{font-size:clamp(17px,5.1vw,24px);letter-spacing:0;font-weight:700;color:var(--ink)}
 .fan-head p{font-size:13px;margin:4px 0 0}
+.works .cap,.fan-links{font-size:13px}
+.fan-links li{padding-block:5px}
 
 /* ===== 絵 ===== */
 .gallery{columns:3 200px;column-gap:12px}
@@ -662,7 +664,7 @@ works:{title:'作品', html:()=>`
   <div class="fan-head"><h2>とととを使っていただいたカバー、曲</h2>
   <p>ひっそりと置いてます。問題があれば消します。</p></div>
   <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
-  <ul>${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
+  <ul class="fan-links">${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
 
 sing:{title:'歌わせる', html:()=>SING.html(), mount:()=>SING.mount(), unmount:()=>SING.unmount()},
 
