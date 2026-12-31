@@ -968,6 +968,15 @@ const SING = (() => {
         // 前のサンプル曲（さくらさくら・きらきら星）が、手を加えずにそのまま保存されているだけなら、新しいサンプルに置き換える
         const n0 = s.notes[0] || {};
         if ((s.tempo === 72 && s.notes.length === 50 && n0.ly === 'さ') || (s.tempo === 104 && s.notes.length === 42 && n0.ly === 'お')) return sampleState(DEFAULT_SAMPLE);
+        // 「君の席」の出だしが「あいうえお」のまま保存されているときは、一度だけ「つめたいこ」に戻す（ほかの編集はそのまま）
+        if (!localStorage.getItem(STORE_KEY + '-fix1')) {
+          const head = [...s.notes].sort((a, b) => a.t - b.t).slice(0, 5), org = SAMPLES.kimi.notes;
+          if (head.length === 5 && head.every((n, i) => n.ly === 'あいうえお'[i] && n.t === org[i].t && n.midi === org[i].midi)) {
+            head.forEach((n, i) => { n.ly = org[i].ly; });
+            localStorage.setItem(STORE_KEY, JSON.stringify(s));
+          }
+          localStorage.setItem(STORE_KEY + '-fix1', '1');
+        }
         return { ...sampleState(DEFAULT_SAMPLE), ...s, voice: VOICES[s.voice] ? s.voice : OLD_VOICE[s.voice] || DEFAULT_VOICE, cv: s.cv !== false };
       }
     } catch {}
