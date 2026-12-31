@@ -367,11 +367,11 @@ const HISTORY = [
 
 // 作品：上から新しい順（投稿日順）。新しいものは先頭に追加
 // url に YouTube / X / SoundCloud のURLを入れると自動で埋め込みになる。空なら仮枠
-// 自分の作品。どちらのタブも新しいものを上に。{title, url} を足すとプレイヤーになる
+// 自分の作品。どちらのタブも新しいものを上に。{title, url} を足すとプレイヤーになる。name を書くと下に曲名が出る
 const WORKS_LIST = {title:'注寝ととと（SoundCloud 再生リスト）', url:'https://soundcloud.com/sazyoudenryoku/sets/k39amy2zhby5'};
 const WORKS = {
   orig: [
-    {title:'作った音楽のMV（X）',      url:'https://x.com/kazyou_dnrk/status/2090380331509793137'},
+    {title:'empty meat（X）',           url:'https://x.com/kazyou_dnrk/status/2090380331509793137', name:'empty meat'},
     {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo'},
   ],
   cover: [
@@ -385,7 +385,7 @@ const WORKS = {
     {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08'},
   ],
 };
-const worksHtml = k => WORKS[k].map(w=>`<div class="work">${embed(w)}</div>`).join('');
+const worksHtml = k => WORKS[k].map(w=>`<div class="work">${embed(w)}${w.name?`<p class="cap">${w.name}</p>`:''}</div>`).join('');
 // 作っていただいたカバー：{title, url}。YouTubeとニコニコはプレイヤー、それ以外はリンクで表示。どちらも新しいものを上に
 const hasPlayer = c => /youtu\.be\/|youtube\.com\/|nicovideo\.jp\/watch\//.test(c.url);
 const FAN_COVERS = [
