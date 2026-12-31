@@ -371,7 +371,8 @@ const WORKS = [
   {title:'【UTAU Cover】±0',         url:'https://www.youtube.com/watch?v=_F4A_x7GHeQ', cap:'動画がかわいいです'},
   {title:'Lab=01 //utau cover（SoundCloud）', url:'https://soundcloud.com/sazyoudenryoku/sets/utau-cover', cap:''},
 ];
-// 作っていただいたカバー：{title, url}
+// 作っていただいたカバー：{title, url}。YouTubeはプレイヤー、それ以外はリンクで表示
+const isYT = c => /youtu\.be\/|youtube\.com\//.test(c.url);
 const FAN_COVERS = [
   {title:'RTRT/注寝ととと【UTAUカバー】', url:'https://youtu.be/yH38VlMAUTo'},
   {title:'異星にいこうね(Take you to an alien)/注寝ととと【UTAUカバー】', url:'https://youtu.be/yHWRJGUn17o'},
@@ -656,7 +657,8 @@ works:{title:'作品', html:()=>`
   <p class="cap">下に行くほど新しいと思う　多分</p>
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
   <p class="cap">作っていただいたカバーのリンクをひっそりと置くところ<br>（怒られたら消します）</p>
-  ${FAN_COVERS.length?`<ul>${FAN_COVERS.map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`:''}`},
+  <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
+  <ul>${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
 
 sing:{title:'歌わせる', html:()=>SING.html(), mount:()=>SING.mount(), unmount:()=>SING.unmount()},
 
