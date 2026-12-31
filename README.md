@@ -11,7 +11,7 @@ UTAU・MYCOE配布サイト（旧 nanashie.wixsite.com/sazyouutau）
 | データ | 中身 | 追加する場所 |
 |---|---|---|
 | `HISTORY` | 更新履歴 | 先頭（新しいものが上） |
-| `WORKS` | 作品ページの動画 | 末尾（下に行くほど新しい）。`url` にYouTube / X / SoundCloudのURLを入れると埋め込みになる |
+| `WORKS` | 作品ページの動画（`orig`＝オリジナル曲、`cover`＝カバー） | それぞれの先頭（新しいものが上）。`url` にYouTube / X / SoundCloud / ニコニコのURLを入れると埋め込みになる |
 | `FAN_COVERS` | 作っていただいたカバー | `{title:'…', url:'…'}` を追加 |
 | `GALLERY` | 絵 | 先頭に `'img/gallery/ファイル名'` を追加（上に表示される） |
 

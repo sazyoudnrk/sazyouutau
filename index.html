@@ -189,6 +189,8 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 
 /* ===== 作品 ===== */
 .works{display:flex;flex-direction:column;gap:14px}
+.works[hidden]{display:none}
+.w-tabs{grid-template-columns:repeat(2,1fr);margin-bottom:0;border-bottom:4px solid #4d7386}
 .work{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
 .embed{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
 .embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -365,17 +367,25 @@ const HISTORY = [
 
 // 作品：上から新しい順（投稿日順）。新しいものは先頭に追加
 // url に YouTube / X / SoundCloud のURLを入れると自動で埋め込みになる。空なら仮枠
-const WORKS = [
-  {title:'注寝ととと（SoundCloud 再生リスト）', url:'https://soundcloud.com/sazyoudenryoku/sets/k39amy2zhby5', cap:''},
-  {title:'【UTAU Cover】Daisy Bell', url:'https://www.youtube.com/watch?v=E2UiAJwetgU', cap:'とととは英語を歌える'},
-  {title:'Still Alive(Portal)（X）', url:'https://x.com/kazyou_dnrk/status/1947673220674675063', cap:'まだ生きている'},
-  {title:'【UTAU Cover】±0',         url:'https://www.youtube.com/watch?v=_F4A_x7GHeQ', cap:'動画がかわいいです'},
-  {title:'【UTAU Cover】イガク',     url:'https://www.youtube.com/watch?v=34NxAIFQ2Sw', cap:'イガク　カバーです。　ユ！'},
-  {title:'きゅうくらりん（X）',      url:'https://x.com/kazyou_dnrk/status/1676262321277267974', cap:'きゅうくらりんを歌わせました'},
-  {title:'big brother/注寝ととと',  url:'https://www.youtube.com/watch?v=TkVh_dMf9gw', cap:'耳コピがんばりました　カバーです。'},
-  {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo', cap:'音源公開動画'},
-  {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08', cap:'歌うかどうかテストしたときの動画'},
-];
+// 自分の作品。どちらのタブも新しいものを上に。{title, url} を足すとプレイヤーになる
+const WORKS_LIST = {title:'注寝ととと（SoundCloud 再生リスト）', url:'https://soundcloud.com/sazyoudenryoku/sets/k39amy2zhby5'};
+const WORKS = {
+  orig: [
+    {title:'作った音楽のMV（X）',      url:'https://x.com/kazyou_dnrk/status/2090380331509793137'},
+    {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo'},
+  ],
+  cover: [
+    {title:'ループザルーム（X）',      url:'https://x.com/kazyou_dnrk/status/2101487828794544215'},
+    {title:'【UTAU Cover】Daisy Bell', url:'https://www.youtube.com/watch?v=E2UiAJwetgU'},
+    {title:'Still Alive(Portal)（X）', url:'https://x.com/kazyou_dnrk/status/1947673220674675063'},
+    {title:'【UTAU Cover】±0',         url:'https://www.youtube.com/watch?v=_F4A_x7GHeQ'},
+    {title:'【UTAU Cover】イガク',     url:'https://www.youtube.com/watch?v=34NxAIFQ2Sw'},
+    {title:'きゅうくらりん（X）',      url:'https://x.com/kazyou_dnrk/status/1676262321277267974'},
+    {title:'big brother/注寝ととと',  url:'https://www.youtube.com/watch?v=TkVh_dMf9gw'},
+    {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08'},
+  ],
+};
+const worksHtml = k => WORKS[k].map(w=>`<div class="work">${embed(w)}</div>`).join('');
 // 作っていただいたカバー：{title, url}。YouTubeとニコニコはプレイヤー、それ以外はリンクで表示。どちらも新しいものを上に
 const hasPlayer = c => /youtu\.be\/|youtube\.com\/|nicovideo\.jp\/watch\//.test(c.url);
 const FAN_COVERS = [
@@ -662,7 +672,13 @@ toto:{title:'注与とと', html:()=>`
   ${back('mycoe')}`},
 
 works:{title:'作品', html:()=>`
-  <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
+  <div class="work">${embed(WORKS_LIST)}</div>
+  <div class="dl-tabs w-tabs" role="tablist" aria-label="作品の種類">
+    <button type="button" role="tab" id="tab-w-orig" aria-controls="w-orig" aria-selected="true">オリジナル曲</button>
+    <button type="button" role="tab" id="tab-w-cover" aria-controls="w-cover" aria-selected="false" tabindex="-1">カバー</button>
+  </div>
+  <div class="works" id="w-orig" data-works="orig" role="tabpanel" aria-labelledby="tab-w-orig">${worksHtml('orig')}</div>
+  <div class="works" id="w-cover" data-works="cover" role="tabpanel" aria-labelledby="tab-w-cover" hidden></div>
   <div class="fan-head"><h2>とととを使っていただいたカバー、曲</h2>
   <p>ひっそりと置いてます。問題があれば消します。</p></div>
   <div class="works">${FAN_COVERS.filter(hasPlayer).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
@@ -1787,12 +1803,14 @@ main.addEventListener('click',e=>{
   box.querySelectorAll('img[data-for]').forEach(i=>{i.hidden=i.dataset.for!==v});
 });
 
-// Downloadのタブ切り替え（注寝ととと）
-const pickTab=t=>t.closest('[role=tablist]').querySelectorAll('[role=tab]').forEach(b=>{
+// タブ切り替え（注寝とととのDownload、作品）
+const pickTab=t=>{if(t.getAttribute('aria-selected')==='true')return;t.closest('[role=tablist]').querySelectorAll('[role=tab]').forEach(b=>{
   const on=b===t, box=document.getElementById(b.getAttribute('aria-controls'));
   b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; box.hidden=!on;
   if(!on) box.querySelectorAll('audio').forEach(a=>a.pause());
-});
+  // 作品：選んだタブだけプレイヤーを置く（隠したほうの再生も止まる）
+  if(box.dataset.works) box.innerHTML=on?worksHtml(box.dataset.works):'';
+});loadX()};
 main.addEventListener('click',e=>{const t=e.target.closest('.dl-tabs [role=tab]');if(t)pickTab(t)});
 main.addEventListener('keydown',e=>{
   const t=e.target.closest('.dl-tabs [role=tab]'), d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!t||!d) return;
