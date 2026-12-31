@@ -197,6 +197,8 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .xpost{max-width:550px;width:100%;margin:0 auto}
 .xpost .twitter-tweet{margin:0 auto!important}
 .cap{font-size:clamp(16px,4.4vw,19px)}
+.fan-head h2{font-size:clamp(21px,5.6vw,24px);font-weight:700;color:var(--ink)}
+.fan-head p{font-size:13px;margin:4px 0 0}
 
 /* ===== 絵 ===== */
 .gallery{columns:3 200px;column-gap:12px}
@@ -657,7 +659,8 @@ toto:{title:'注与とと', html:()=>`
 
 works:{title:'作品', html:()=>`
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
-  <p class="cap">作っていただいたカバー、曲のリンクをひっそりと置くところ<br>（怒られたら消します）</p>
+  <div class="fan-head"><h2>とととを使っていただいたカバー、曲</h2>
+  <p>ひっそりと置いてます。問題があれば消します。</p></div>
   <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
   <ul>${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
 
