@@ -359,18 +359,18 @@ const HISTORY = [
   ['21/03/10','ととと誕生'],
 ];
 
-// 作品：上から古い順（元サイトどおり「下に行くほど新しい」）。新しいものは末尾に追加
+// 作品：上から新しい順（投稿日順）。新しいものは先頭に追加
 // url に YouTube / X / SoundCloud のURLを入れると自動で埋め込みになる。空なら仮枠
 const WORKS = [
-  {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08', cap:'歌うかどうかテストしたときの動画'},
-  {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo', cap:'音源公開動画'},
-  {title:'big brother/注寝ととと',  url:'https://www.youtube.com/watch?v=TkVh_dMf9gw', cap:'耳コピがんばりました　カバーです。'},
-  {title:'きゅうくらりん（X）',      url:'https://x.com/kazyou_dnrk/status/1676262321277267974', cap:'きゅうくらりんを歌わせました'},
+  {title:'注寝ととと（SoundCloud 再生リスト）', url:'https://soundcloud.com/sazyoudenryoku/sets/k39amy2zhby5', cap:''},
   {title:'【UTAU Cover】Daisy Bell', url:'https://www.youtube.com/watch?v=E2UiAJwetgU', cap:'とととは英語を歌える'},
   {title:'Still Alive(Portal)（X）', url:'https://x.com/kazyou_dnrk/status/1947673220674675063', cap:'まだ生きている'},
-  {title:'【UTAU Cover】イガク',     url:'https://www.youtube.com/watch?v=34NxAIFQ2Sw', cap:'イガク　カバーです。　ユ！'},
   {title:'【UTAU Cover】±0',         url:'https://www.youtube.com/watch?v=_F4A_x7GHeQ', cap:'動画がかわいいです'},
-  {title:'注寝ととと（SoundCloud 再生リスト）', url:'https://soundcloud.com/sazyoudenryoku/sets/k39amy2zhby5', cap:''},
+  {title:'【UTAU Cover】イガク',     url:'https://www.youtube.com/watch?v=34NxAIFQ2Sw', cap:'イガク　カバーです。　ユ！'},
+  {title:'きゅうくらりん（X）',      url:'https://x.com/kazyou_dnrk/status/1676262321277267974', cap:'きゅうくらりんを歌わせました'},
+  {title:'big brother/注寝ととと',  url:'https://www.youtube.com/watch?v=TkVh_dMf9gw', cap:'耳コピがんばりました　カバーです。'},
+  {title:'君の席/注寝ととと-UTAU',  url:'https://www.youtube.com/watch?v=rxbhb6tHXXo', cap:'音源公開動画'},
+  {title:'【UTAUカバー】夜に駆ける', url:'https://www.youtube.com/watch?v=HZ5s7WArO08', cap:'歌うかどうかテストしたときの動画'},
 ];
 // 作っていただいたカバー：{title, url}。YouTubeはプレイヤー、それ以外はリンクで表示
 const isYT = c => /youtu\.be\/|youtube\.com\//.test(c.url);
@@ -655,7 +655,7 @@ toto:{title:'注与とと', html:()=>`
   ${back('mycoe')}`},
 
 works:{title:'作品', html:()=>`
-  <p class="cap">下に行くほど新しいと思う　多分</p>
+  <p class="cap">上に行くほど新しいと思う　多分</p>
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
   <p class="cap">作っていただいたカバーのリンクをひっそりと置くところ<br>（怒られたら消します）</p>
   <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
