@@ -380,6 +380,7 @@ const FAN_COVERS = [
   {title:'異星にいこうね(Take you to an alien)/注寝ととと【UTAUカバー】', url:'https://youtu.be/yHWRJGUn17o'},
   {title:'NIKOTTE/加熱太郎 さん', url:'https://www.youtube.com/watch?v=JRSJMvwIWXA'},
   {title:'ゆめみるうろこ/加熱太郎 さん', url:'https://www.youtube.com/watch?v=_VYfz7eHaVE'},
+  {title:'ピアノロールを見て。（オリジナル曲）/加熱太郎 さん', url:'https://www.nicovideo.jp/watch/sm45323503'},
   {title:'Crazy ∞ nighT/しべる さん', url:'https://utaloader.net/music/20240223142520305799'},
   {title:'Bad ∞ End ∞ Night/しべる さん', url:'https://utaloader.net/music/20240223142059218058'},
   {title:'EveR ∞ LastinG ∞ NighT/しべる さん', url:'https://utaloader.net/music/20240212162447519875'},
@@ -656,7 +657,7 @@ toto:{title:'注与とと', html:()=>`
 
 works:{title:'作品', html:()=>`
   <div class="works">${WORKS.map(w=>`<div class="work">${embed(w)}${w.cap?`<p class="cap">${w.cap}</p>`:''}</div>`).join('')}</div>
-  <p class="cap">作っていただいたカバーのリンクをひっそりと置くところ<br>（怒られたら消します）</p>
+  <p class="cap">作っていただいたカバー、曲のリンクをひっそりと置くところ<br>（怒られたら消します）</p>
   <div class="works">${FAN_COVERS.filter(isYT).map(c=>`<div class="work">${embed(c)}<p class="cap">${ext(c.url,c.title)}</p></div>`).join('')}</div>
   <ul>${FAN_COVERS.filter(c=>!isYT(c)).map(c=>`<li>${ext(c.url,c.title)}</li>`).join('')}</ul>`},
 
