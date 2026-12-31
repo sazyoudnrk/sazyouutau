@@ -201,7 +201,7 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .cap{font-size:clamp(16px,4.4vw,19px)}
 .fan-head h2{font-size:clamp(17px,5.1vw,24px);letter-spacing:0;font-weight:700;color:var(--ink)}
 .fan-head p{font-size:15px;margin:4px 0 0}
-.works .cap,.fan-links{font-size:15px}
+.works .cap,.fan-links,.works-lead{font-size:15px}
 .fan-links li{padding-block:5px}
 
 /* ===== 絵 ===== */
@@ -672,6 +672,7 @@ toto:{title:'注与とと', html:()=>`
   ${back('mycoe')}`},
 
 works:{title:'作品', html:()=>`
+  <p class="works-lead">注寝ととと、注与ととが使われた作品を置いてるところ</p>
   <div class="work">${embed(WORKS_LIST)}</div>
   <div class="dl-tabs w-tabs" role="tablist" aria-label="作品の種類">
     <button type="button" role="tab" id="tab-w-orig" aria-controls="w-orig" aria-selected="true">オリジナル曲</button>
