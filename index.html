@@ -175,10 +175,11 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .dl-item .btn{align-self:flex-start;max-width:100%;min-height:60px;padding:6px 28px;border-radius:999px;background:#a5883f;color:#f6e7a4;
   font-weight:300;font-size:clamp(19px,5vw,22px);letter-spacing:.06em}
 .dl-item .btn:hover{background:#8f7534}
-/* ボタンの名前を1行に収める。統合版は名前が長いのでさらに小さく */
-.dl .dl-item .btn{white-space:nowrap;letter-spacing:0;min-height:52px;padding:6px clamp(14px,4vw,28px);font-size:clamp(13px,4vw,18px)}
-.dl-item .btn+.btn{margin-top:-2px}
-#dl-both .dl-item .btn{padding-inline:clamp(12px,3vw,28px);font-size:clamp(10.5px,3.15vw,18px)}
+/* ファイル名は1行に収める。統合版は名前が長いので小さく */
+.dl-name{font-size:clamp(15px,4.6vw,22px);font-weight:400;line-height:1.5;color:#f6e7a4;white-space:nowrap;letter-spacing:0}
+#dl-both .dl-name{font-size:clamp(11.5px,3.5vw,22px)}
+.dl-to{display:flex;flex-wrap:wrap;gap:10px}
+.dl .dl-item .btn{min-height:48px;padding:6px 20px;font-size:16px;letter-spacing:.02em;white-space:nowrap}
 .dl-item .listen>span{color:#f6e7a4}
 .back{max-width:200px}
 
@@ -427,6 +428,8 @@ const GALLERY = [
    部品
    ====================================================== */
 const ext = (href, text, cls='u') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${text}</a>`;
+// 配布音源の見出し：ファイル名の下に、ダウンロード先ごとのボタンを並べる（bowlは省略可）
+const dlHead = (name, drive, bowl) => `<h3 class="dl-name">${name}</h3><div class="dl-to">${ext(drive,'Googleドライブ','btn')}${bowl?ext(bowl,'BowlRoll','btn'):''}</div>`;
 const listen = (keys, label='試聴') => `
   <div class="listen"><span>${label}</span><div class="players">
   ${[].concat(keys).map(k=>`<div class="player"><audio preload="metadata" src="${AUDIO[k]}" data-audio></audio>
@@ -600,38 +603,36 @@ tototo:{title:'注寝ととと', html:()=>`
   </div>
   <div class="dl" id="dl-ja" role="tabpanel" aria-labelledby="tab-dl-ja">
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.21','btn')}
-      ${ext('https://bowlroll.net/file/368424','BowlRollからダウンロード','btn')}
+      ${dlHead('注寝ととと_日本語VCV 連続音 v1.21','https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','https://bowlroll.net/file/368424')}
       <p>音階はF4、連続音の音源です。<br>色々な歌を歌わせて原音設定を調整しました。<br>音の抜けがあったら報告をお願いします。<br>試聴曲：君の席（砂上電力）</p>
       ${listen('tototo_ja_v121')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.20','btn')}
+      ${dlHead('注寝ととと_日本語VCV 連続音 v1.20','https://drive.google.com/file/d/1Y7dAnperaOsj9kerOU7afWof28phOyl5/view?usp=sharing')}
       <p>音階はF4、連続音の音源です。<br>色々な歌を歌わせて原音設定を調整しました。<br>試聴曲：君の席（砂上電力）</p>
       ${listen('tototo_ja_v120')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1ZuM6YRQl8YbAfkIJuxh_CsWm7KAtk1uq/view?usp=share_link','注寝ととと_日本語VCV 連続音 v1.10','btn')}
+      ${dlHead('注寝ととと_日本語VCV 連続音 v1.10','https://drive.google.com/file/d/1ZuM6YRQl8YbAfkIJuxh_CsWm7KAtk1uq/view?usp=share_link')}
       <p>音階はF4、連続音の音源です。<br>録音し直したためプツプツノイズが入っていないです。<br>試聴曲：君の席（砂上電力）</p>
       ${listen('tototo_ja_v110')}
     </div>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1OEQMi6lmbF82TmApNBVBi5ROvvnMjMl9/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.00','btn')}
+      ${dlHead('注寝ととと_日本語VCV 連続音 v1.00','https://drive.google.com/file/d/1OEQMi6lmbF82TmApNBVBi5ROvvnMjMl9/view?usp=sharing')}
       <p>音階はF4、連続音の音源です。<br>録音環境がひどくてぷつぷつとしたノイズが混じっています。<br>原音調整済ですが、初めてやったので不備があるかもしれません。<br>試聴曲：君の席（砂上電力）</p>
       ${listen('tototo_ja_v100')}
     </div>
   </div>
   <div class="dl" id="dl-en" role="tabpanel" aria-labelledby="tab-dl-en" hidden>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1WLfhrd409lqUE0QUlwFHONcoOGXs52vd/view?usp=sharing','注寝ととと_英語VCCVv1.11','btn')}
-      ${ext('https://bowlroll.net/file/368412','BowlRollからダウンロード','btn')}
+      ${dlHead('注寝ととと_英語VCCVv1.11','https://drive.google.com/file/d/1WLfhrd409lqUE0QUlwFHONcoOGXs52vd/view?usp=sharing','https://bowlroll.net/file/368412')}
       <p>最新版です。英語だけの音源です。<br>音階はF4、CZ式VCCVの音源です。<br>初版のver1.00から、s・shの子音の長さと、fの音量・範囲を直しました。<br>試聴曲：Daisy Bell（作詞・作曲　Harry Dacre）</p>
       ${listen('tototo_en_v111')}
     </div>
   </div>
   <div class="dl" id="dl-both" role="tabpanel" aria-labelledby="tab-dl-both" hidden>
     <div class="dl-item">
-      ${ext('https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing','注寝ととと_日本語連続音v1.20_英語VCCVv1.10','btn')}
+      ${dlHead('注寝ととと_日本語連続音v1.20_英語VCCVv1.10','https://drive.google.com/file/d/1t7JrReyHOutM6AgJSyG9NNZOHl9tfHFm/view?usp=sharing')}
       <p>日本語と英語を1つにまとめた音源です。<br>音階はF4、日本語は連続音、英語はCZ式VCCVです。</p>
     </div>
   </div>
