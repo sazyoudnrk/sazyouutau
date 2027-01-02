@@ -177,6 +177,7 @@ hr{border:0;border-top:2px solid var(--rule);margin:0}
 .dl-item .btn:hover{background:#8f7534}
 /* ボタンの名前を1行に収める。統合版は名前が長いのでさらに小さく */
 .dl .dl-item .btn{white-space:nowrap;letter-spacing:0;min-height:52px;padding:6px clamp(14px,4vw,28px);font-size:clamp(13px,4vw,18px)}
+.dl-item .btn+.btn{margin-top:-2px}
 #dl-both .dl-item .btn{padding-inline:clamp(12px,3vw,28px);font-size:clamp(10.5px,3.15vw,18px)}
 .dl-item .listen>span{color:#f6e7a4}
 .back{max-width:200px}
@@ -600,7 +601,7 @@ tototo:{title:'注寝ととと', html:()=>`
   <div class="dl" id="dl-ja" role="tabpanel" aria-labelledby="tab-dl-ja">
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1IhSKaYNY27olFB7NeZL3BgM0SB5LomN2/view?usp=sharing','注寝ととと_日本語VCV 連続音 v1.21','btn')}
-      <p>${ext('https://bowlroll.net/file/368424','BowlRollからもダウンロードできます')}</p>
+      ${ext('https://bowlroll.net/file/368424','BowlRollからダウンロード','btn')}
       <p>音階はF4、連続音の音源です。<br>色々な歌を歌わせて原音設定を調整しました。<br>音の抜けがあったら報告をお願いします。<br>試聴曲：君の席（砂上電力）</p>
       ${listen('tototo_ja_v121')}
     </div>
@@ -623,7 +624,7 @@ tototo:{title:'注寝ととと', html:()=>`
   <div class="dl" id="dl-en" role="tabpanel" aria-labelledby="tab-dl-en" hidden>
     <div class="dl-item">
       ${ext('https://drive.google.com/file/d/1WLfhrd409lqUE0QUlwFHONcoOGXs52vd/view?usp=sharing','注寝ととと_英語VCCVv1.11','btn')}
-      <p>${ext('https://bowlroll.net/file/368412','BowlRollからもダウンロードできます')}</p>
+      ${ext('https://bowlroll.net/file/368412','BowlRollからダウンロード','btn')}
       <p>最新版です。英語だけの音源です。<br>音階はF4、CZ式VCCVの音源です。<br>初版のver1.00から、s・shの子音の長さと、fの音量・範囲を直しました。<br>試聴曲：Daisy Bell（作詞・作曲　Harry Dacre）</p>
       ${listen('tototo_en_v111')}
     </div>
